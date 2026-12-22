@@ -38,6 +38,7 @@ import { LocalTab } from "./library/local-tab";
 import { MalTab } from "./library/mal-tab";
 import { MyListsTab } from "./library/my-lists-tab";
 import { MyGroupsTab } from "./library/my-groups-tab";
+import { StatisticsTab } from "./library/statistics-tab";
 import { FavoritesTab } from "./library/favorites-tab";
 import { TabBtn, type Tab } from "./library/shared";
 import {
@@ -85,6 +86,7 @@ function readSavedTab(): Tab {
       v === "lists" ||
       v === "groups" ||
       v === "favorites" ||
+      v === "statistics" ||
       v === "trakt" ||
       v === "anilist" ||
       v === "simkl" ||
@@ -107,7 +109,7 @@ export function LibraryView({ active }: { active: boolean }) {
   const { isConnected: pmdbConnected } = usePublicMetaDb();
   const lb = useLetterboxd();
   const scrollRef = useRef<HTMLElement>(null);
-  useScrollMemory("library", scrollRef, active);
+  useScrollMemory("library", scrollRef, active, false, { followLayout: tab === "statistics" });
   const contentDrag = useContentDrag();
   useEffect(() => {
     const openGroup = () => setTab("groups");
@@ -207,6 +209,7 @@ export function LibraryView({ active }: { active: boolean }) {
           {tab === "lists" && <MyListsTab />}
           {tab === "groups" && <MyGroupsTab />}
           {tab === "favorites" && <FavoritesTab />}
+          {tab === "statistics" && <StatisticsTab active={active} />}
           {tab === "trakt" && traktConnected && <TraktTab />}
           {tab === "anilist" && anilistConnected && <AnilistTab />}
           {tab === "simkl" && simklConnected && <SimklTab />}
@@ -328,6 +331,7 @@ function Header({
     { id: "lists", label: t("My Lists"), icon: <UiIcon name="list" className="h-3.5 w-3.5" /> },
     { id: "groups", label: t("My Groups"), icon: <UiIcon name="list" className="h-3.5 w-3.5" /> },
     { id: "favorites", label: t("Favorites"), icon: <Star size={14} strokeWidth={2.2} /> },
+    { id: "statistics", label: t("Stats"), icon: <BarChart3 size={14} strokeWidth={2.2} /> },
   ];
   if (traktConnected)
     tabs.push({

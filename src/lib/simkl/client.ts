@@ -15,6 +15,7 @@ export type SimklRequestOptions = {
   body?: unknown;
   authed?: boolean;
   token?: string;
+  beforeRequest?: () => void;
 };
 
 export class SimklApiError extends Error {
@@ -95,6 +96,7 @@ async function sendRequest<T>(
     assertOwner();
     await acquireSlot(opts.method ?? "GET");
     assertOwner();
+    opts.beforeRequest?.();
     res = await doFetch(path, opts);
     assertOwner();
     if (!RETRY_STATUSES.has(res.status)) break;

@@ -338,6 +338,12 @@ export function createMediaCache(
     generation: () => generation,
     flush: () => writes,
     async peek(key: string) {
+      const record = await this.cachedRecord(key);
+      if (!record) return null;
+      const { value: _value, ...index } = record;
+      return index;
+    },
+    async cachedRecord(key: string) {
       const scope = generation;
       await clearing;
       const record =
@@ -345,8 +351,7 @@ export function createMediaCache(
       if (scope !== generation || !validRecord(record, key) || record.staleUntil <= now())
         return null;
       remember(record);
-      const { value: _value, ...index } = record;
-      return index;
+      return record;
     },
     async clear() {
       generation++;
@@ -512,4 +517,8 @@ export function metadataCacheTtl(value: unknown, now = Date.now()): number {
     : settled
       ? MEDIA_TTL.settled
       : MEDIA_TTL.episodes;
+}
+export async function cachedMediaValue(namespace: string, scope: readonly unknown[]) {
+  const key = await mediaCacheKey(namespace, scope);
+  return key ? (await cache.cachedRecord(key))?.value : null;
 }

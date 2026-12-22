@@ -7,6 +7,8 @@ export type TraktRequestOptions = {
   body?: unknown;
   authed?: boolean;
   assertCurrent?: () => void;
+  beforeRequest?: () => void;
+  onRefresh?: (session: TraktSession) => void;
 };
 
 export class TraktApiError extends Error {
@@ -111,6 +113,7 @@ async function doFetch(path: string, opts: TraktRequestOptions): Promise<Respons
     headers,
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   };
+  opts.beforeRequest?.();
   return fetch(`${TRAKT_API_BASE}${path}`, init);
 }
 
@@ -149,7 +152,10 @@ export async function traktRequestWithResponse<T>(
   if (res.status === 401 && opts.authed !== false) {
     opts.assertCurrent?.();
     const refreshed = await ensureRefreshed();
-    if (refreshed) res = await doFetch(path, opts);
+    if (refreshed) {
+      opts.onRefresh?.(refreshed);
+      res = await doFetch(path, opts);
+    }
   }
 
   if (res.status === 429) {
