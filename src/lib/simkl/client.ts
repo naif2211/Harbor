@@ -15,6 +15,8 @@ export type SimklRequestOptions = {
   body?: unknown;
   authed?: boolean;
   token?: string;
+  beforeRequest?: () => void | Promise<void>;
+  signal?: AbortSignal;
 };
 
 export class SimklApiError extends Error {
@@ -55,6 +57,7 @@ async function doFetch(path: string, opts: SimklRequestOptions): Promise<Respons
   return safeFetch(url.toString(), {
     method,
     headers,
+    ...(opts.signal ? { signal: opts.signal } : {}),
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
 }
@@ -95,6 +98,11 @@ async function sendRequest<T>(
     assertOwner();
     await acquireSlot(opts.method ?? "GET");
     assertOwner();
+    if (opts.beforeRequest) {
+      await opts.beforeRequest();
+      opts.signal?.throwIfAborted();
+      assertOwner();
+    }
     res = await doFetch(path, opts);
     assertOwner();
     if (!RETRY_STATUSES.has(res.status)) break;

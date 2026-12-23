@@ -10,6 +10,7 @@ const HIDEABLE: Record<Exclude<Tab, "library">, true> = {
   lists: true,
   groups: true,
   favorites: true,
+  statistics: true,
   trakt: true,
   anilist: true,
   mal: true,

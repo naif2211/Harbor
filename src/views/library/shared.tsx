@@ -19,6 +19,7 @@ export type Tab =
   | "lists"
   | "groups"
   | "favorites"
+  | "statistics"
   | "trakt"
   | "anilist"
   | "simkl"
