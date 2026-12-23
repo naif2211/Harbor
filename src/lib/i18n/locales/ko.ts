@@ -116,6 +116,9 @@ import gameAchievements from "./ko/game-achievements";
 const ko: Record<string, string> = {
   "stats.moviePlural": "영화",
   "stats.episodePlural": "에피소드",
+  "stats.dualMovies": "영화 두 편",
+  "stats.dualEpisodes": "에피소드 두 편",
+  "stats.dualSeries": "시리즈 두 편",
   "stats.seriesPlural": "시리즈 수",
   "stats.show": "시리즈 수",
   "stats.noAnime": "애니 제외",
@@ -160,7 +163,7 @@ const ko: Record<string, string> = {
   "stats.weekLabel": "주",
   "stats.storage": "기록을 저장할 수 없습니다",
   "stats.partial": "일부 기록만 표시",
-  "stats.limit": "한도에 도달했습니다. 15분 후 다시 시도하세요.",
+  "stats.limit": "통계 요청 한도에 도달했습니다. 동기화가 자동으로 재개됩니다",
   "stats.estimated": "예상 시청 시간",
   "stats.missing": "재생 시간 없음",
   "collections.feed.more": "컬렉션 더 불러오기",

@@ -151,6 +151,12 @@ export function StatisticsCards({
   const plural = new Intl.PluralRules(locale);
   function count(n: number, single: string, multiple: string) {
     if (locale !== "ar") return String(n);
+    if (n === 2)
+      return single === t("Movie")
+        ? t("stats.dualMovies")
+        : single === t("Episode")
+          ? t("stats.dualEpisodes")
+          : t("stats.dualSeries");
     const suffix = plural.select(n) === "few" ? multiple : single;
     return n + " " + suffix;
   }
@@ -238,7 +244,7 @@ export function StatisticsCards({
           trend={trend && <Trend value={trend.daily} label={dailyLabel} />}
           label={t("stats.daily")}
           icon={TrendingUp}
-          value={duration(Math.round(total / days))}
+          value={duration(Math.round(total / Math.max(1, days)))}
         >
           {trend && (
             <Detail label={t("stats.prevAvg")} icon={Clock3}>

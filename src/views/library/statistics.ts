@@ -47,6 +47,7 @@ export type Work = {
   first: string;
   episode?: Play["episode"];
   watchedAt?: string;
+  timestamp?: number;
 };
 
 export function isAnime(row: Play) {
@@ -134,6 +135,7 @@ export function summarize(rows: Play[], start: string, end: string) {
         first: day,
         episode: row.episode ?? {},
         watchedAt: row.watched_at,
+        timestamp: date.getTime(),
       });
     minutes += duration;
     if (row.movie) movies++;
@@ -143,7 +145,7 @@ export function summarize(rows: Play[], start: string, end: string) {
     missing,
     works: [...works.values()],
     events,
-    individual: individual.sort((a, b) => Date.parse(b.watchedAt!) - Date.parse(a.watchedAt!)),
+    individual: individual.sort((a, b) => (b.timestamp ?? 0) - (a.timestamp ?? 0)),
     minutes,
     episodes,
     movies,

@@ -118,6 +118,9 @@ import gameAchievements from "./zh/game-achievements";
 const zh: Record<string, string> = {
   "stats.moviePlural": "电影",
   "stats.episodePlural": "集数",
+  "stats.dualMovies": "两部电影",
+  "stats.dualEpisodes": "两集",
+  "stats.dualSeries": "两部剧集",
   "stats.seriesPlural": "剧集数",
   "stats.show": "剧集数",
   "stats.noAnime": "不含动漫",
@@ -162,7 +165,7 @@ const zh: Record<string, string> = {
   "stats.weekLabel": "周",
   "stats.storage": "无法在本地保存历史记录",
   "stats.partial": "部分历史记录",
-  "stats.limit": "已达请求上限。请在15分钟后重试。",
+  "stats.limit": "已达到统计请求上限。同步将自动恢复",
   "stats.estimated": "估计观看时间",
   "stats.missing": "时长未知",
   "collections.feed.more": "加载更多合集",

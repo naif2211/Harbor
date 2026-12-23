@@ -93,6 +93,9 @@ import soundtrack from "./en/soundtrack";
 const en: Record<string, string> = {
   "stats.moviePlural": "Movies",
   "stats.episodePlural": "Episodes",
+  "stats.dualMovies": "Two movies",
+  "stats.dualEpisodes": "Two episodes",
+  "stats.dualSeries": "Two series",
   "stats.seriesPlural": "Series count",
   "stats.show": "Series count",
   "stats.noAnime": "All except anime",
@@ -106,7 +109,8 @@ const en: Record<string, string> = {
   "stats.prevPeriod": "vs previous period",
   "stats.prevAvg": "Previous average",
   "stats.clear": "Clear stats cache",
-  "stats.clearScope": "Only this account’s local history and shared stats genres will be cleared. Online history stays unchanged",
+  "stats.clearScope":
+    "Only this account’s local history and shared stats genres will be cleared. Online history stays unchanged",
   "stats.cleared": "Cache cleared. Refresh to load history",
   "stats.combined": "Total",
   "stats.separate": "Separate",
@@ -137,7 +141,7 @@ const en: Record<string, string> = {
   "stats.weekLabel": "Week",
   "stats.storage": "Could not save history locally",
   "stats.partial": "Partial history",
-  "stats.limit": "Request limit reached. Try again in 15 minutes.",
+  "stats.limit": "Statistics request limit reached. Sync will resume automatically",
   "stats.estimated": "Estimated watch time",
   "stats.missing": "Missing runtime",
   // First, so every English entry below wins; other languages reach these through the en fallback.

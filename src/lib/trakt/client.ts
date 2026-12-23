@@ -7,7 +7,8 @@ export type TraktRequestOptions = {
   body?: unknown;
   authed?: boolean;
   assertCurrent?: () => void;
-  beforeRequest?: () => void;
+  beforeRequest?: () => void | Promise<void>;
+  signal?: AbortSignal;
   onRefresh?: (session: TraktSession) => void;
 };
 
@@ -111,9 +112,14 @@ async function doFetch(path: string, opts: TraktRequestOptions): Promise<Respons
   const init: RequestInit = {
     method: opts.method ?? "GET",
     headers,
+    ...(opts.signal ? { signal: opts.signal } : {}),
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   };
-  opts.beforeRequest?.();
+  if (opts.beforeRequest) {
+    await opts.beforeRequest();
+    opts.signal?.throwIfAborted();
+    opts.assertCurrent?.();
+  }
   return fetch(`${TRAKT_API_BASE}${path}`, init);
 }
 

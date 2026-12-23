@@ -1,3 +1,5 @@
+import { Quota, StatsStorageError, reserveStatsRequest } from "./statistics-quota";
+export { Quota, StatsStorageError };
 import {
   deleteHistory,
   compact,
@@ -86,24 +88,31 @@ export function normalizeSimkl(data: Library): Snapshot {
 }
 
 const ttl = 900_000;
-export class Quota extends Error {}
+
 const dayMs = 86400000;
+const queues = new Map<Source, Promise<void>>();
 // Serialize the read, request reservations and commit across windows.
 function locked<T>(source: Source, job: () => Promise<T>): Promise<T> {
-  return navigator.locks ? navigator.locks.request("harbor.stats." + source, job) : job();
+  if (navigator.locks) return navigator.locks.request("harbor.stats." + source, job);
+  const next = (queues.get(source) ?? Promise.resolve()).then(job, job);
+  queues.set(
+    source,
+    next.then(
+      () => {},
+      () => {},
+    ),
+  );
+  return next;
 }
-function reserve(source: Source) {
-  if (!navigator.locks) throw new Quota();
-  const key = "harbor.stats.requests." + source;
-  const now = Date.now();
-  const saved: number[] = JSON.parse(localStorage.getItem(key) ?? "[]");
-  const recent = saved.filter((at) => at > now - ttl);
-  if (recent.length >= 10) throw new Quota();
-  localStorage.setItem(key, JSON.stringify([...recent, now]));
+export type HistoryResult = SavedHistory & { fallback?: string; retryAt?: number };
+export function syncFailure(error: unknown) {
+  if (error instanceof Quota) return { fallback: "stats.limit", retryAt: error.retryAt };
+  if (error instanceof StatsStorageError) return { fallback: "stats.storage" };
+  const provider = error as { status?: number; retryAt?: number } | null;
+  if (provider?.status === 429)
+    return { fallback: "HTTP 429", retryAt: provider.retryAt ?? Date.now() + ttl };
+  return { fallback: navigator.onLine ? "Failed to load" : "Offline" };
 }
-
-export type HistoryResult = SavedHistory & { fallback?: string };
-
 // Drop provider payload fields that the statistics view never uses.
 function compactRows(rows: Iterable<Play>) {
   const titles = new Map<string, Title>();
@@ -112,18 +121,38 @@ function compactRows(rows: Iterable<Play>) {
     if (!t) return row;
     const { title, genres, language, country, anime, poster, runtime, ids } = t;
     const { trakt, imdb, tmdb, mal, anilist, kitsu } = ids;
-    const candidate = {
-      title,
-      genres,
-      language,
-      country,
-      anime,
-      poster,
-      runtime,
-      ids: { trakt, imdb, tmdb, mal, anilist, kitsu },
-    };
-    const signature = JSON.stringify(candidate);
-    const value = titles.get(signature) ?? candidate;
+    const signature = (row.movie ? "movie:" : "series:") + trakt;
+    const prev = titles.get(signature);
+    const same =
+      prev &&
+      prev.title === title &&
+      prev.language === language &&
+      prev.country === country &&
+      prev.anime === anime &&
+      prev.poster === poster &&
+      prev.runtime === runtime &&
+      prev.ids.imdb === imdb &&
+      prev.ids.tmdb === tmdb &&
+      prev.ids.mal === mal &&
+      prev.ids.anilist === anilist &&
+      prev.ids.kitsu === kitsu &&
+      (prev.genres === genres ||
+        (genres &&
+          prev.genres?.length === genres.length &&
+          genres.every((g, i) => g === prev.genres?.[i])));
+    const value = same
+      ? prev
+      : {
+          title,
+          genres,
+          language,
+          country,
+          anime,
+          poster,
+          runtime,
+          ids: { trakt, imdb, tmdb, mal, anilist, kitsu },
+        };
+
     titles.set(signature, value);
     const ep = row.episode;
     return {
@@ -134,11 +163,22 @@ function compactRows(rows: Iterable<Play>) {
     };
   });
 }
+// Without Web Crypto never persist a token or mix anonymous sessions.
+const anonymousKeys = new WeakMap<object, string>();
+let sequence = 0;
 async function accountKey(
   source: Source,
   profile: string,
   account: { username: string | null; accessToken: string },
 ) {
+  if (!account.username && !globalThis.crypto?.subtle) {
+    let id = anonymousKeys.get(account);
+    if (!id) {
+      id = String(++sequence);
+      anonymousKeys.set(account, id);
+    }
+    return "session:" + JSON.stringify([source, profile, id]);
+  }
   const identity =
     account.username ||
     Array.from(
@@ -154,6 +194,8 @@ export async function historyFor(
   end: string,
   force = false,
   signal?: AbortSignal,
+  preview?: (saved: SavedHistory) => void,
+  priorityStart?: string,
 ): Promise<HistoryResult> {
   const current = source === "Simkl" ? simkl : trakt;
   const account = current();
@@ -172,14 +214,18 @@ export async function historyFor(
     )
       throw new Error("Account changed");
   }
-  function guard() {
+  async function guard() {
     check();
-    reserve(source);
+    await reserveStatsRequest("harbor.stats.requests." + source, ttl, signal);
+    check();
   }
   async function sync(): Promise<HistoryResult> {
     check();
-    const saved = await readHistory(key);
+    const saved = await readHistory(key).catch(() => {
+      throw new StatsStorageError();
+    });
     check();
+    if (saved) preview?.(saved);
     if (saved?.volatile) await saveHistory(key, saved);
     const now = Date.now();
     const from = start ? new Date(start + "T00:00:00").getTime() : 0;
@@ -191,6 +237,18 @@ export async function historyFor(
     const upgrade = all && saved?.rows.some((row) => (row.show ?? row.movie)?.anime === undefined);
     const fresh = !upgrade && saved && !force && now - saved.synced < ttl;
     const missing = gaps(from, until, ranges);
+    // Let a resumed backfill use its first available slot before polling for
+    // changes since the last page. Otherwise one free slot can starve old rows.
+    const tail = missing[0];
+    if (
+      !all &&
+      saved?.partial &&
+      missing.length > 1 &&
+      tail[1] === until &&
+      tail[0] >= saved.synced
+    ) {
+      missing.push(missing.shift()!);
+    }
     if (
       fresh &&
       (all ||
@@ -202,6 +260,7 @@ export async function historyFor(
     let reviewed = saved?.reviewed ?? 0;
     let cursor = saved?.cursor;
     const due = force || upgrade || !saved || now - reviewed >= dayMs;
+    let failure: ReturnType<typeof syncFailure> | undefined;
     let partial = false;
     let synced = now;
     try {
@@ -212,7 +271,7 @@ export async function historyFor(
             ? "/sync/all-items?extended=full&episode_watched_at=yes&date_from=" +
               encodeURIComponent(new Date(saved.synced - 1000).toISOString())
             : "/sync/all-items/all/all?extended=full_anime_seasons&episode_watched_at=yes";
-        const data = await simklRequest<Library>(path, { beforeRequest: guard });
+        const data = await simklRequest<Library>(path, { beforeRequest: guard, signal });
         if (!data && (!saved || due)) throw new Error("Empty history response");
         const delta = normalizeSimkl(data ?? {});
         const complete =
@@ -251,6 +310,12 @@ export async function historyFor(
             } else missing.push(review);
           }
         } else if (force && !missing.length) missing.push([from, until]);
+        // Trakt returns newest plays first. An unfinished page range can resume
+        // at its oldest timestamp without fetching already covered pages.
+        if (priorityStart && !saved?.partial) {
+          const focus = Date.parse(priorityStart + "T00:00:00");
+          missing.sort((a, b) => Number(b[1] > focus) - Number(a[1] > focus));
+        }
         for (const range of missing) {
           const [lo, hi] = range;
           const seen = new Set<Play["id"]>();
@@ -269,6 +334,7 @@ export async function historyFor(
               {
                 assertCurrent: check,
                 beforeRequest: guard,
+                signal,
                 onRefresh: (session) => {
                   if (session.username === owner.username) owner = session;
                 },
@@ -295,7 +361,9 @@ export async function historyFor(
               if (Number.isFinite(at)) oldest = Math.min(oldest, at);
             }
             const pages = Number(headers.get("x-pagination-page-count"));
-            if (!data.length || (pages ? page >= pages : data.length < 100)) {
+            const pageSize =
+              Number(headers.get("x-pagination-limit")) || Number(query.get("limit"));
+            if (!data.length || (pages ? page >= pages : data.length < pageSize)) {
               if ((expected !== undefined && seen.size !== expected) || (pages && page !== pages))
                 throw new Error("Incomplete history");
               for (const [id, row] of rows) {
@@ -324,15 +392,14 @@ export async function historyFor(
       }
     } catch (error) {
       check();
-      const reason =
-        error instanceof Quota ? "stats.limit" : navigator.onLine ? "Failed to load" : "Offline";
-      if (saved && (!(error instanceof Quota) || rows.size === saved.rows.length))
+      failure = syncFailure(error);
+      if (saved && (!failure.retryAt || rows.size === saved.rows.length))
         return {
           ...saved,
           partial: saved.partial || (!all && missing.some(([a, b]) => b - a > ttl)),
-          fallback: reason,
+          ...failure,
         };
-      if (!(error instanceof Quota) || !rows.size) throw error;
+      if (!failure.retryAt || !rows.size) throw error;
       partial = true;
       synced = saved?.synced ?? now;
     }
@@ -350,7 +417,7 @@ export async function historyFor(
     await saveHistory(target, result);
     if (target !== key && !result.volatile) await deleteHistory(key);
     check();
-    return result;
+    return { ...result, ...failure };
   }
   return locked(source, sync);
 }

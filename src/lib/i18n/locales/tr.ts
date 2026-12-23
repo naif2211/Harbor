@@ -116,6 +116,9 @@ import gameAchievements from "./tr/game-achievements";
 const tr: Record<string, string> = {
   "stats.moviePlural": "Filmler",
   "stats.episodePlural": "Bölümler",
+  "stats.dualMovies": "İki film",
+  "stats.dualEpisodes": "İki bölüm",
+  "stats.dualSeries": "İki dizi",
   "stats.seriesPlural": "Dizi sayısı",
   "stats.show": "Dizi sayısı",
   "stats.noAnime": "Anime hariç",
@@ -129,7 +132,8 @@ const tr: Record<string, string> = {
   "stats.prevPeriod": "Önceki döneme göre",
   "stats.prevAvg": "Önceki ortalama",
   "stats.clear": "İstatistik önbelleğini temizle",
-  "stats.clearScope": "Yalnızca bu hesabın yerel geçmişi ve ortak türler silinir. Çevrimiçi geçmiş korunur",
+  "stats.clearScope":
+    "Yalnızca bu hesabın yerel geçmişi ve ortak türler silinir. Çevrimiçi geçmiş korunur",
   "stats.cleared": "Önbellek temizlendi. Geçmişi yüklemek için yenileyin",
   "stats.combined": "Toplam",
   "stats.separate": "Ayrı",
@@ -160,7 +164,7 @@ const tr: Record<string, string> = {
   "stats.weekLabel": "Hafta",
   "stats.storage": "Geçmiş kaydedilemedi",
   "stats.partial": "Eksik geçmiş",
-  "stats.limit": "Sınıra ulaşıldı. 15 dakika sonra tekrar deneyin.",
+  "stats.limit": "İstatistik istek sınırına ulaşıldı. Eşitleme otomatik olarak devam edecek",
   "stats.estimated": "Tahmini izleme süresi",
   "stats.missing": "Süre bilinmiyor",
   "collections.feed.more": "Daha fazla koleksiyon yükle",

@@ -142,6 +142,9 @@ import gameAchievements from "./ru/game-achievements";
 const ru: Record<string, string> = {
   "stats.moviePlural": "Фильмы",
   "stats.episodePlural": "Эпизоды",
+  "stats.dualMovies": "Два фильма",
+  "stats.dualEpisodes": "Два эпизода",
+  "stats.dualSeries": "Два сериала",
   "stats.seriesPlural": "Сериалов",
   "stats.show": "Сериалов",
   "stats.noAnime": "Без аниме",
@@ -155,7 +158,8 @@ const ru: Record<string, string> = {
   "stats.prevPeriod": "к прошлому периоду",
   "stats.prevAvg": "Среднее ранее",
   "stats.clear": "Очистить кэш статистики",
-  "stats.clearScope": "Будут удалены только локальная история этого аккаунта и общие жанры. История на сайте сохранится",
+  "stats.clearScope":
+    "Будут удалены только локальная история этого аккаунта и общие жанры. История на сайте сохранится",
   "stats.cleared": "Кэш очищен. Обновите для загрузки истории",
   "stats.combined": "Всего",
   "stats.separate": "Отдельно",
@@ -186,7 +190,7 @@ const ru: Record<string, string> = {
   "stats.weekLabel": "Неделя",
   "stats.storage": "Не удалось сохранить историю",
   "stats.partial": "Неполная история",
-  "stats.limit": "Лимит запросов исчерпан. Повторите через 15 минут.",
+  "stats.limit": "Достигнут лимит запросов статистики. Синхронизация продолжится автоматически",
   "stats.estimated": "Примерное время просмотра",
   "stats.missing": "Длительность неизвестна",
   "collections.feed.more": "Загрузить ещё коллекции",

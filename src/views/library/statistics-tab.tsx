@@ -15,7 +15,7 @@ import { RefreshButton } from "./shared";
 import { comparisons, previousRange } from "./statistics-comparison";
 import { matchesKind, activityFor, localDay, summarize } from "./statistics";
 import { clearStatsGenres } from "./statistics-genre-data";
-import { clearStatsHistory, historyFor, Quota, type Source } from "./statistics-data";
+import { clearStatsHistory, historyFor, syncFailure, type Source } from "./statistics-data";
 
 const panel = "rounded-2xl border border-edge-soft bg-elevated/40 p-5";
 const field = "rounded-xl bg-raised px-3 py-2 text-ink ring-1 ring-edge-soft";
@@ -226,48 +226,78 @@ function Dashboard({
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const completed = useRef(-1);
+  const manual = useRef(0);
+  const [visible, setVisible] = useState(() => !document.hidden);
   useEffect(() => {
-    if (!active || completed.current === revision) return;
+    const update = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+  const enabled = active && visible && !cleared && !clearing;
+  useEffect(() => {
+    if (!enabled) return;
     const controller = new AbortController();
-    let stale = false;
-    setLoading(true);
-    setError("");
-    const timer = setTimeout(() => {
-      void historyFor(
-        source,
-        previousRange(period, start, end)?.from ?? start,
-        end,
-        revision > 0,
-        controller.signal,
-      )
-        .then(
-          (data) => {
-            if (!stale) {
-              completed.current = revision;
-              setResult(data);
-            }
+    const { signal } = controller;
+    let timer: number;
+    let running = false;
+    const interval = 900000;
+    async function run() {
+      if (signal.aborted || running) return;
+      running = true;
+      window.clearTimeout(timer);
+      setLoading(true);
+      setError("");
+      let next = Date.now() + interval;
+      const force = manual.current !== revision;
+      manual.current = revision;
+      try {
+        const data = await historyFor(
+          source,
+          previousRange(period, start, end)?.from ?? start,
+          end,
+          force,
+          signal,
+          (saved) => {
+            if (!signal.aborted)
+              setResult((old) => (old && old.synced >= saved.synced ? old : saved));
           },
-          (err) => {
-            if (!stale) setError(err instanceof Quota ? "stats.limit" : "Failed to load");
-          },
-        )
-        .finally(() => {
-          if (!stale) setLoading(false);
-        });
-    }, 250);
+          start,
+        );
+        if (signal.aborted) return;
+        setResult(data);
+        next =
+          data.retryAt ??
+          (data.fallback || data.partial ? Date.now() + interval : data.synced + interval);
+      } catch (err) {
+        if (signal.aborted) return;
+        const failure = syncFailure(err);
+        setError(failure.fallback);
+        next = failure.retryAt ?? next;
+      } finally {
+        running = false;
+        if (!signal.aborted) {
+          setLoading(false);
+          timer = window.setTimeout(
+            run,
+            Math.max(1000, Math.min(2147483647, next - Date.now() + 100)),
+          );
+        }
+      }
+    }
+    timer = window.setTimeout(run, 100);
+    window.addEventListener("online", run);
     return () => {
       controller.abort();
-      stale = true;
-      clearTimeout(timer);
+      window.clearTimeout(timer);
+      window.removeEventListener("online", run);
     };
-  }, [active, source, start, end, revision, period]);
+  }, [enabled, source, start, end, revision, period]);
   const rows = useMemo(
     () => result?.rows.filter((row) => matchesKind(row, kind)) ?? [],
     [result, kind],
   );
   const stats = useMemo(() => summarize(rows, start, end), [rows, start, end]);
-  const genres = useGenres(stats.works, source === "Simkl", clearing || !active);
+  const genres = useGenres(stats.works, source === "Simkl", !enabled);
   const [query, setQuery] = useStatsState("query", "");
   const [sort, setSort] = useStatsState("sort", "duration");
   const works = useMemo(
@@ -388,9 +418,9 @@ function Dashboard({
         <span dir="ltr">10 API / {minute.format(15)}</span>
         <div className="ms-auto flex items-center gap-3">
           {result && <bdi>{new Date(result.synced).toLocaleString(language)}</bdi>}
-          {result && works.length > 0 && (
+          {result && works.length > 0 && enabled && (
             <ShareSummary
-              auto={autoShare}
+              auto={autoShare && !loading && enabled}
               stats={stats}
               range={first + " – " + end}
               source={
@@ -478,12 +508,7 @@ function Dashboard({
         </p>
       )}
       {result?.volatile && <p role="status">{t("stats.storage")}</p>}
-      {result?.partial && (
-        <p role="status">
-          {t("stats.partial")}
-          {source === "Trakt" && !result.fallback ? " · " + t("stats.limit") : ""}
-        </p>
-      )}
+      {result?.partial && <p role="status">{t("stats.partial")}</p>}
       {stats.missing > 0 && (
         <p>
           {t("stats.missing")} · {stats.missing}

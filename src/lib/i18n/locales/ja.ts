@@ -135,6 +135,9 @@ import gameAchievements from "./ja/game-achievements";
 const ja: Record<string, string> = {
   "stats.moviePlural": "映画",
   "stats.episodePlural": "エピソード",
+  "stats.dualMovies": "映画2本",
+  "stats.dualEpisodes": "2話",
+  "stats.dualSeries": "シリーズ2作品",
   "stats.seriesPlural": "シリーズ数",
   "stats.show": "シリーズ数",
   "stats.noAnime": "アニメ以外",
@@ -148,7 +151,8 @@ const ja: Record<string, string> = {
   "stats.prevPeriod": "前期間比",
   "stats.prevAvg": "前回の平均",
   "stats.clear": "統計キャッシュを消去",
-  "stats.clearScope": "このアカウントのローカル履歴と共有ジャンルのみ消去します。オンライン履歴は残ります",
+  "stats.clearScope":
+    "このアカウントのローカル履歴と共有ジャンルのみ消去します。オンライン履歴は残ります",
   "stats.cleared": "消去しました。更新して履歴を読み込んでください",
   "stats.combined": "合計",
   "stats.separate": "個別",
@@ -179,7 +183,7 @@ const ja: Record<string, string> = {
   "stats.weekLabel": "週",
   "stats.storage": "履歴を保存できませんでした",
   "stats.partial": "一部の履歴のみ",
-  "stats.limit": "上限に達しました。15分後に再試行してください。",
+  "stats.limit": "統計のリクエスト上限に達しました。同期は自動的に再開されます",
   "stats.estimated": "推定視聴時間",
   "stats.missing": "再生時間不明",
   "collections.feed.more": "コレクションをさらに読み込む",

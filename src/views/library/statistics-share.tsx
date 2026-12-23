@@ -69,95 +69,105 @@ export function ShareSummary({
     [image],
   );
   const [drawing, setDrawing] = useState(false);
+  const busy = useRef(false);
+  const [failed, setFailed] = useState(false);
   async function create() {
-    const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1350;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    const ctx = context;
+    if (busy.current || !stats.works.length) return;
+    busy.current = true;
+    setFailed(false);
     setDrawing(true);
-    const root = getComputedStyle(document.documentElement);
-    const color = (name: string) => root.getPropertyValue("--color-" + name).trim();
-    const ink = color("ink"),
-      accent = color("accent"),
-      muted = color("ink-muted");
-    const rtl = document.documentElement.dir === "rtl";
-    ctx.direction = rtl ? "rtl" : "ltr";
-    ctx.textAlign = "center";
-    function text(label: string, x: number, y: number, size: number, fill = ink, width = 900) {
-      ctx.fillStyle = fill;
-      ctx.font = "bold " + size + "px " + root.fontFamily;
-      ctx.fillText(label, x, y, width);
-    }
-    function tile(x: number, y: number, w: number, h: number) {
-      ctx.fillStyle = color("elevated");
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 36);
-      ctx.fill();
-    }
-    ctx.fillStyle = color("canvas");
-    ctx.fillRect(0, 0, 1080, 1350);
-    text("H A R B O R    /    " + source, 540, 95, 31, accent);
-    text(t("Stats") + " · " + labels[period], 540, 200, 58);
-    text(range, 540, 266, 32, muted);
-    tile(64, 303, 952, 195);
-    text(t("stats.estimated"), 540, 365, 36, muted);
-    text(duration(stats.minutes), 540, 456, 76, accent, 840);
-    const counts = [
-      [t("Movies"), stats.works.filter((w) => w.type === "movie").length],
-      [t("Series"), stats.works.filter((w) => w.type === "series").length],
-      [t("Episodes"), stats.episodes],
-    ] as const;
-    counts.forEach(([label, n], i) => {
-      const x = 64 + (rtl ? 2 - i : i) * 323;
-      tile(x, 522, 306, 155);
-      text(label, x + 153, 581, 30, muted, 270);
-      text(String(n), x + 153, 650, 55);
-    });
-    const top = [...stats.works].sort((a, b) => b.minutes - a.minutes || b.count - a.count)[0];
-    tile(64, 705, 952, 475);
-    text(t("stats.top"), 540, 765, 34, accent);
-    const art = await loadArtwork(top);
-    if (art) {
-      ctx.save();
-      const scale =
-        art.width > art.height ? Math.max(904 / art.width, 255 / art.height) : 255 / art.height;
-      const w = art.width * scale,
-        h = art.height * scale;
-      const frame = Math.min(w, 904);
-      ctx.beginPath();
-      ctx.roundRect(540 - frame / 2, 794, frame, 255, 24);
-      ctx.clip();
-      ctx.drawImage(art, 540 - w / 2, 794 - (h - 255) * 0.32, w, h);
-      ctx.restore();
-      art.close();
-      text(top.name, 540, 1100, 41, ink, 860);
-    } else text(top.name, 540, 962, 60, ink, 860);
-    text(
-      duration(top.minutes) +
-        (top.type === "series" ? "  ·  " + t("Episodes") + " " + top.count : ""),
-      540,
-      1150,
-      34,
-      muted,
-    );
-    text(peak, 540, 1250, 36);
-    text(
-      [
-        partial ? t("stats.partial") : "",
-        stats.missing ? t("stats.missing") + " " + stats.missing : "",
-      ]
-        .filter(Boolean)
-        .join(" · "),
-      540,
-      1310,
-      28,
-      muted,
-    );
-    canvas.toBlob((blob) => {
-      setDrawing(false);
-      if (!blob || !ref.current) return;
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Canvas unavailable");
+      const ctx = context;
+      const root = getComputedStyle(document.documentElement);
+      const color = (name: string) => root.getPropertyValue("--color-" + name).trim();
+      const ink = color("ink"),
+        accent = color("accent"),
+        muted = color("ink-muted");
+      const rtl = document.documentElement.dir === "rtl";
+      ctx.direction = rtl ? "rtl" : "ltr";
+      ctx.textAlign = "center";
+      function text(label: string, x: number, y: number, size: number, fill = ink, width = 900) {
+        ctx.fillStyle = fill;
+        ctx.font = "bold " + size + "px " + root.fontFamily;
+        ctx.fillText(label, x, y, width);
+      }
+      function tile(x: number, y: number, w: number, h: number) {
+        ctx.fillStyle = color("elevated");
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 36);
+        ctx.fill();
+      }
+      ctx.fillStyle = color("canvas");
+      ctx.fillRect(0, 0, 1080, 1350);
+      ctx.direction = "ltr";
+      text("H A R B O R    /    " + source, 540, 95, 31, accent);
+      ctx.direction = rtl ? "rtl" : "ltr";
+      text(t("Stats") + " · " + labels[period], 540, 200, 58);
+      ctx.direction = "ltr";
+      text(range, 540, 266, 32, muted);
+      ctx.direction = rtl ? "rtl" : "ltr";
+      tile(64, 303, 952, 195);
+      text(t("stats.estimated"), 540, 365, 36, muted);
+      text(duration(stats.minutes), 540, 456, 76, accent, 840);
+      const counts = [
+        [t("Movies"), stats.works.filter((w) => w.type === "movie").length],
+        [t("Series"), stats.works.filter((w) => w.type === "series").length],
+        [t("Episodes"), stats.episodes],
+      ] as const;
+      counts.forEach(([label, n], i) => {
+        const x = 64 + (rtl ? 2 - i : i) * 323;
+        tile(x, 522, 306, 155);
+        text(label, x + 153, 581, 30, muted, 270);
+        text(String(n), x + 153, 650, 55);
+      });
+      const top = [...stats.works].sort((a, b) => b.minutes - a.minutes || b.count - a.count)[0];
+      tile(64, 705, 952, 475);
+      text(t("stats.top"), 540, 765, 34, accent);
+      const art = await loadArtwork(top);
+      if (art) {
+        ctx.save();
+        const scale =
+          art.width > art.height ? Math.max(904 / art.width, 255 / art.height) : 255 / art.height;
+        const w = art.width * scale,
+          h = art.height * scale;
+        const frame = Math.min(w, 904);
+        ctx.beginPath();
+        ctx.roundRect(540 - frame / 2, 794, frame, 255, 24);
+        ctx.clip();
+        ctx.drawImage(art, 540 - w / 2, 794 - (h - 255) * 0.32, w, h);
+        ctx.restore();
+        art.close();
+        text(top.name, 540, 1100, 41, ink, 860);
+      } else text(top.name, 540, 962, 60, ink, 860);
+      text(
+        duration(top.minutes) +
+          (top.type === "series" ? "  ·  " + t("Episodes") + " " + top.count : ""),
+        540,
+        1150,
+        34,
+        muted,
+      );
+      text(peak, 540, 1250, 36);
+      text(
+        [
+          partial ? t("stats.partial") : "",
+          stats.missing ? t("stats.missing") + " " + stats.missing : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        540,
+        1310,
+        28,
+        muted,
+      );
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("PNG unavailable");
+      if (!ref.current) return;
       const png = new File([blob], "Harbor-" + source + "-" + period + ".png", {
         type: "image/png",
       });
@@ -165,7 +175,12 @@ export function ShareSummary({
       setImage(URL.createObjectURL(png));
       setError(false);
       ref.current?.showModal();
-    }, "image/png");
+    } catch {
+      setFailed(true);
+    } finally {
+      busy.current = false;
+      setDrawing(false);
+    }
   }
   const opened = useRef(false);
   useEffect(() => {
@@ -173,14 +188,20 @@ export function ShareSummary({
       opened.current = true;
       void create();
     }
-  });
+  }, [auto]);
   const native = file && navigator.canShare?.({ files: [file] });
   return (
     <>
-      <button type="button" className={button} disabled={drawing} onClick={() => void create()}>
+      <button
+        type="button"
+        className={button}
+        disabled={drawing || !stats.works.length}
+        onClick={() => void create()}
+      >
         <Share2 size={16} />
         {drawing ? t("Loading") : t("Share")}
       </button>
+      {failed && <span role="alert">{t("Failed to load")}</span>}
       <dialog
         ref={ref}
         className="m-auto max-h-[95vh] max-w-[94vw] rounded-3xl bg-canvas p-5 text-ink backdrop:bg-canvas/80"

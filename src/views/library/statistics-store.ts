@@ -44,6 +44,7 @@ function transaction(key: string, value?: Stored | null) {
 // Keep legacy snapshots readable. A failed replacement must never discard the last commit.
 export async function readHistory(key: string) {
   const pending = recent.get(key);
+  if (key.startsWith("session:")) return pending;
   let stored: SavedHistory | undefined;
   try {
     const record = await transaction(key);
@@ -61,6 +62,11 @@ export async function readHistory(key: string) {
   return stored;
 }
 export async function saveHistory(key: string, data: SavedHistory) {
+  if (key.startsWith("session:")) {
+    data.volatile = true;
+    recent.set(key, data);
+    return;
+  }
   const {
     volatile: _volatile,
     fallback: _fallback,
@@ -93,7 +99,7 @@ export async function saveHistory(key: string, data: SavedHistory) {
   recent.set(key, data);
 }
 export async function deleteHistory(key: string) {
-  await transaction(key, null);
+  if (!key.startsWith("session:")) await transaction(key, null);
   recent.delete(key);
 }
 // Compute gaps in already downloaded Trakt time ranges, newest first.

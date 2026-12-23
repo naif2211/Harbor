@@ -114,6 +114,9 @@ import gameAchievements from "./it/game-achievements";
 const it: Record<string, string> = {
   "stats.moviePlural": "Film",
   "stats.episodePlural": "Episodi",
+  "stats.dualMovies": "Due film",
+  "stats.dualEpisodes": "Due episodi",
+  "stats.dualSeries": "Due serie",
   "stats.seriesPlural": "N. serie",
   "stats.show": "N. serie",
   "stats.noAnime": "Tutto tranne anime",
@@ -127,7 +130,8 @@ const it: Record<string, string> = {
   "stats.prevPeriod": "vs periodo precedente",
   "stats.prevAvg": "Media precedente",
   "stats.clear": "Svuota cache statistiche",
-  "stats.clearScope": "Verranno eliminati solo la cronologia locale di questo account e i generi condivisi. La cronologia online resta invariata",
+  "stats.clearScope":
+    "Verranno eliminati solo la cronologia locale di questo account e i generi condivisi. La cronologia online resta invariata",
   "stats.cleared": "Cache svuotata. Aggiorna per caricare la cronologia",
   "stats.combined": "Totale",
   "stats.separate": "Separato",
@@ -158,7 +162,8 @@ const it: Record<string, string> = {
   "stats.weekLabel": "Settimana",
   "stats.storage": "Salvataggio locale non riuscito",
   "stats.partial": "Cronologia parziale",
-  "stats.limit": "Limite raggiunto. Riprova tra 15 minuti.",
+  "stats.limit":
+    "Limite delle statistiche raggiunto. La sincronizzazione riprenderà automaticamente",
   "stats.estimated": "Tempo di visione stimato",
   "stats.missing": "Durata sconosciuta",
   "collections.feed.more": "Carica altre raccolte",

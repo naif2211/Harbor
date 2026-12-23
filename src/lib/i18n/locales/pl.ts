@@ -119,6 +119,9 @@ import gameAchievements from "./pl/game-achievements";
 const pl: Record<string, string> = {
   "stats.moviePlural": "Filmy",
   "stats.episodePlural": "Odcinki",
+  "stats.dualMovies": "Dwa filmy",
+  "stats.dualEpisodes": "Dwa odcinki",
+  "stats.dualSeries": "Dwa seriale",
   "stats.seriesPlural": "Liczba seriali",
   "stats.show": "Liczba seriali",
   "stats.noAnime": "Bez anime",
@@ -132,7 +135,8 @@ const pl: Record<string, string> = {
   "stats.prevPeriod": "vs poprzedni okres",
   "stats.prevAvg": "Poprzednia średnia",
   "stats.clear": "Wyczyść pamięć statystyk",
-  "stats.clearScope": "Usunięte zostaną tylko lokalna historia tego konta i wspólne gatunki. Historia online pozostanie bez zmian",
+  "stats.clearScope":
+    "Usunięte zostaną tylko lokalna historia tego konta i wspólne gatunki. Historia online pozostanie bez zmian",
   "stats.cleared": "Wyczyszczono. Odśwież, aby wczytać historię",
   "stats.combined": "Łącznie",
   "stats.separate": "Osobno",
@@ -163,7 +167,8 @@ const pl: Record<string, string> = {
   "stats.weekLabel": "Tydzień",
   "stats.storage": "Nie zapisano historii lokalnie",
   "stats.partial": "Niepełna historia",
-  "stats.limit": "Osiągnięto limit. Spróbuj za 15 minut.",
+  "stats.limit":
+    "Osiągnięto limit żądań statystyk. Synchronizacja zostanie wznowiona automatycznie",
   "stats.estimated": "Szacowany czas oglądania",
   "stats.missing": "Brak czasu trwania",
   "collections.feed.more": "Wczytaj więcej kolekcji",

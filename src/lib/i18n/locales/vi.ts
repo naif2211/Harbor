@@ -136,6 +136,9 @@ import gameAchievements from "./vi/game-achievements";
 const vi: Record<string, string> = {
   "stats.moviePlural": "Phim lẻ",
   "stats.episodePlural": "Tập",
+  "stats.dualMovies": "Hai phim",
+  "stats.dualEpisodes": "Hai tập",
+  "stats.dualSeries": "Hai bộ phim",
   "stats.seriesPlural": "Số phim bộ",
   "stats.show": "Số phim bộ",
   "stats.noAnime": "Trừ anime",
@@ -149,7 +152,8 @@ const vi: Record<string, string> = {
   "stats.prevPeriod": "so với kỳ trước",
   "stats.prevAvg": "Trung bình trước",
   "stats.clear": "Xóa bộ nhớ đệm thống kê",
-  "stats.clearScope": "Chỉ xóa lịch sử cục bộ của tài khoản này và thể loại dùng chung. Lịch sử trực tuyến vẫn còn",
+  "stats.clearScope":
+    "Chỉ xóa lịch sử cục bộ của tài khoản này và thể loại dùng chung. Lịch sử trực tuyến vẫn còn",
   "stats.cleared": "Đã xóa bộ nhớ đệm. Làm mới để tải lịch sử",
   "stats.combined": "Tổng",
   "stats.separate": "Riêng",
@@ -180,7 +184,7 @@ const vi: Record<string, string> = {
   "stats.weekLabel": "Tuần",
   "stats.storage": "Không lưu được lịch sử",
   "stats.partial": "Lịch sử chưa đầy đủ",
-  "stats.limit": "Đã đạt giới hạn. Thử lại sau 15 phút.",
+  "stats.limit": "Đã đạt giới hạn yêu cầu thống kê. Đồng bộ sẽ tự động tiếp tục",
   "stats.estimated": "Thời gian xem ước tính",
   "stats.missing": "Thiếu thời lượng",
   "collections.feed.more": "Tải thêm bộ sưu tập",

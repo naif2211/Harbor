@@ -1,3 +1,4 @@
+import { reserveStatsRequest } from "./statistics-quota";
 import { cachedMediaValue } from "@/lib/media-cache";
 import type { MetaLoad } from "@/lib/cinemeta-cache";
 import { safeFetch } from "@/lib/safe-fetch";
@@ -38,7 +39,20 @@ const budget = "harbor.stats.tmdb.calls";
 const storage = "harbor.stats.tmdb.genres";
 type Cache = Record<string, { until: number; genres: string[] }>;
 function cache(): Cache {
-  return JSON.parse(localStorage.getItem(storage) ?? "{}");
+  try {
+    const entries = JSON.parse(localStorage.getItem(storage) ?? "{}") as Cache;
+    return Object.fromEntries(
+      Object.entries(entries).filter(
+        ([, v]) =>
+          v &&
+          Number.isFinite(v.until) &&
+          Array.isArray(v.genres) &&
+          v.genres.every((g) => typeof g === "string"),
+      ),
+    );
+  } catch {
+    return {};
+  }
 }
 function keys(w: Pick<Work, "type" | "imdb" | "tmdb">) {
   return [
@@ -48,49 +62,81 @@ function keys(w: Pick<Work, "type" | "imdb" | "tmdb">) {
     .filter(Boolean)
     .map((id) => w.type + ":" + id);
 }
-export function reserveGenreRequest(now: number) {
-  const calls: number[] = JSON.parse(localStorage.getItem(budget) ?? "[]");
-  const recent = calls.filter((time) => time > now - day);
-  if (recent.length >= 10) return false;
-  localStorage.setItem(budget, JSON.stringify([...recent, now]));
-  return true;
-}
-
-async function lookup(w: Work, key: string, stopped: () => boolean) {
-  return navigator.locks.request(budget, async () => {
+type Lookup = { status: "ok"; genres: string[] } | { status: "skip" | "stop" };
+async function lookup(
+  w: Work,
+  key: string,
+  stopped: () => boolean,
+  signal?: AbortSignal,
+): Promise<Lookup> {
+  const run = async (): Promise<Lookup> => {
     const now = Date.now(),
       saved = cache(),
       ids = keys(w);
-    for (const id of ids) if (saved[id]?.until > now) return saved[id].genres;
-    if (stopped() || !navigator.onLine || !reserveGenreRequest(now)) return null;
+    for (const id of ids)
+      if (saved[id]?.until > now) return { status: "ok", genres: saved[id].genres };
+    if (stopped() || !navigator.onLine) return { status: "stop" };
+    await reserveStatsRequest(budget, day, signal);
+    if (stopped()) return { status: "stop" };
     const type = w.type === "series" ? "tv" : "movie";
     const direct = !!w.tmdb && /^\d+$/.test(String(w.tmdb));
     const path = direct
       ? type + "/" + w.tmdb + "?"
       : "find/" + w.imdb + "?external_source=imdb_id&";
-    const response = await safeFetch(
-      "https://api.themoviedb.org/3/" + path + "api_key=" + encodeURIComponent(key),
-      { signal: AbortSignal.timeout(8000) },
-    );
-    if (!response.ok && response.status !== 404) return null;
-    const data = response.ok ? await response.json() : {};
-    const genres: string[] = direct
-      ? (data.genres?.map((g: { name: string }) => g.name) ?? [])
-      : (data[type + "_results"]?.[0]?.genre_ids?.map((n: number) => names[n]).filter(Boolean) ??
-        []);
-    for (const id of ids) saved[id] = { until: now + (genres.length ? 90 : 1) * day, genres };
-    localStorage.setItem(
-      storage,
-      JSON.stringify(
-        Object.fromEntries(
-          Object.entries(saved)
-            .filter(([, item]) => item.until > now)
-            .slice(-2000),
-        ),
-      ),
-    );
-    return genres;
-  });
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    signal?.addEventListener("abort", abort, { once: true });
+    const timeout = setTimeout(abort, 8000);
+    try {
+      const response = await safeFetch(
+        "https://api.themoviedb.org/3/" + path + "api_key=" + encodeURIComponent(key),
+        { signal: controller.signal },
+      );
+      if (response.status === 429) {
+        const retry = response.headers.get("Retry-After");
+        const until =
+          retry && Number.isFinite(Number(retry))
+            ? Date.now() + Number(retry) * 1000
+            : Date.parse(retry ?? "");
+        await reserveStatsRequest(
+          budget,
+          day,
+          signal,
+          until > Date.now() ? until : Date.now() + 900000,
+        );
+        return { status: "stop" };
+      }
+      if (response.status === 401 || response.status === 403) return { status: "stop" };
+      if (!response.ok && response.status !== 404) return { status: "skip" };
+      const data = response.ok ? await response.json() : {};
+      const genres: string[] = direct
+        ? (data.genres?.map((g: { name: string }) => g.name) ?? [])
+        : (data[type + "_results"]?.[0]?.genre_ids?.map((n: number) => names[n]).filter(Boolean) ??
+          []);
+      for (const id of ids) saved[id] = { until: now + (genres.length ? 90 : 1) * day, genres };
+      try {
+        localStorage.setItem(
+          storage,
+          JSON.stringify(
+            Object.fromEntries(
+              Object.entries(saved)
+                .filter(([, item]) => item.until > now)
+                .slice(-2000),
+            ),
+          ),
+        );
+      } catch {
+        /* Current view can still use this response. */
+      }
+      return { status: "ok", genres };
+    } catch {
+      return { status: stopped() || !navigator.onLine ? "stop" : "skip" };
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener("abort", abort);
+    }
+  };
+  return navigator.locks ? navigator.locks.request(budget, run) : run();
 }
 export async function clearStatsGenres() {
   const clear = () => localStorage.removeItem(storage);
@@ -104,6 +150,7 @@ export async function enrich(
   key: string,
   stopped: () => boolean,
   update: (map: Map<string, string[]>) => void,
+  signal?: AbortSignal,
 ) {
   if (!works.length || stopped()) {
     if (!stopped()) update(new Map());
@@ -157,11 +204,13 @@ export async function enrich(
   }
   if (stopped()) return;
   update(new Map(result));
-  if (!key || !navigator.locks) return;
+  if (!key) return;
   for (const work of pending.sort((a, b) => b.minutes - a.minutes)) {
     if (stopped()) return;
-    const genres = await lookup(work, key, stopped).catch(() => null);
-    if (!genres || stopped()) return;
+    const answer = await lookup(work, key, stopped, signal).catch(() => null);
+    if (!answer || stopped() || answer.status === "stop") return;
+    if (answer.status !== "ok") continue;
+    const { genres } = answer;
     if (genres.length) {
       result.set(work.key, genres);
       update(new Map(result));

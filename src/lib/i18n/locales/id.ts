@@ -117,6 +117,9 @@ import gameAchievements from "./id/game-achievements";
 const id: Record<string, string> = {
   "stats.moviePlural": "Film",
   "stats.episodePlural": "Episode",
+  "stats.dualMovies": "Dua film",
+  "stats.dualEpisodes": "Dua episode",
+  "stats.dualSeries": "Dua serial",
   "stats.seriesPlural": "Jumlah serial",
   "stats.show": "Jumlah serial",
   "stats.noAnime": "Selain anime",
@@ -130,7 +133,8 @@ const id: Record<string, string> = {
   "stats.prevPeriod": "vs periode lalu",
   "stats.prevAvg": "Rata-rata lalu",
   "stats.clear": "Hapus cache statistik",
-  "stats.clearScope": "Hanya riwayat lokal akun ini dan genre bersama yang dihapus. Riwayat daring tetap ada",
+  "stats.clearScope":
+    "Hanya riwayat lokal akun ini dan genre bersama yang dihapus. Riwayat daring tetap ada",
   "stats.cleared": "Cache dihapus. Segarkan untuk memuat riwayat",
   "stats.combined": "Total",
   "stats.separate": "Terpisah",
@@ -161,7 +165,7 @@ const id: Record<string, string> = {
   "stats.weekLabel": "Minggu",
   "stats.storage": "Riwayat lokal gagal disimpan",
   "stats.partial": "Riwayat sebagian",
-  "stats.limit": "Batas tercapai. Coba lagi dalam 15 menit.",
+  "stats.limit": "Batas permintaan statistik tercapai. Sinkronisasi akan dilanjutkan otomatis",
   "stats.estimated": "Perkiraan waktu tonton",
   "stats.missing": "Durasi tidak tersedia",
   "collections.feed.more": "Muat koleksi lainnya",

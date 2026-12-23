@@ -111,6 +111,9 @@ import gameAchievements from "./hi/game-achievements";
 const hi: Record<string, string> = {
   "stats.moviePlural": "फ़िल्में",
   "stats.episodePlural": "एपिसोड",
+  "stats.dualMovies": "दो फ़िल्में",
+  "stats.dualEpisodes": "दो एपिसोड",
+  "stats.dualSeries": "दो सीरीज़",
   "stats.seriesPlural": "सीरीज़ संख्या",
   "stats.show": "सीरीज़ संख्या",
   "stats.noAnime": "ऐनिमे को छोड़कर",
@@ -155,7 +158,7 @@ const hi: Record<string, string> = {
   "stats.weekLabel": "सप्ताह",
   "stats.storage": "स्थानीय इतिहास सहेजा नहीं गया",
   "stats.partial": "अधूरा इतिहास",
-  "stats.limit": "सीमा पूरी हुई। 15 मिनट बाद कोशिश करें।",
+  "stats.limit": "आँकड़ों की अनुरोध सीमा पूरी हुई। सिंक अपने आप फिर शुरू होगा",
   "stats.estimated": "अनुमानित देखने का समय",
   "stats.missing": "अवधि उपलब्ध नहीं",
   "collections.feed.more": "और संग्रह लोड करें",

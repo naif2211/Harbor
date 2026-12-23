@@ -38,7 +38,7 @@ import { LocalTab } from "./library/local-tab";
 import { MalTab } from "./library/mal-tab";
 import { MyListsTab } from "./library/my-lists-tab";
 import { MyGroupsTab } from "./library/my-groups-tab";
-import { StatisticsTab } from "./library/statistics-tab";
+import { StatisticsPanel } from "./library/statistics-panel";
 import { FavoritesTab } from "./library/favorites-tab";
 import { TabBtn, type Tab } from "./library/shared";
 import {
@@ -209,7 +209,7 @@ export function LibraryView({ active }: { active: boolean }) {
           {tab === "lists" && <MyListsTab />}
           {tab === "groups" && <MyGroupsTab />}
           {tab === "favorites" && <FavoritesTab />}
-          {tab === "statistics" && <StatisticsTab active={active} />}
+          {tab === "statistics" && <StatisticsPanel active={active} />}
           {tab === "trakt" && traktConnected && <TraktTab />}
           {tab === "anilist" && anilistConnected && <AnilistTab />}
           {tab === "simkl" && simklConnected && <SimklTab />}

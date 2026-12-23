@@ -97,15 +97,24 @@ export function useGenres(works: Work[], simkl: boolean, paused = false) {
   const [trakt, toggle] = useStatsState("trakt", true);
   const [count, mode] = useStatsState("count", false);
   const [selected, select] = useStatsState("selected", "");
-  const [extra, setExtra] = useState(new Map<string, string[]>());
+  const [extra, setExtra] = useState(() => new Map<string, string[]>());
   useEffect(() => {
     if (paused) return;
+    const controller = new AbortController();
     let stopped = false;
     const timer = setTimeout(() => {
-      void enrich(works, simkl && trakt, settings.tmdbKey, () => stopped, setExtra);
+      void enrich(
+        works,
+        simkl && trakt,
+        settings.tmdbKey,
+        () => stopped,
+        setExtra,
+        controller.signal,
+      ).catch(() => {});
     }, 300);
     return () => {
       stopped = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [works, simkl, trakt, settings.tmdbKey, paused]);

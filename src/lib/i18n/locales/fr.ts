@@ -134,6 +134,9 @@ import gameAchievements from "./fr/game-achievements";
 const fr: Record<string, string> = {
   "stats.moviePlural": "Films",
   "stats.episodePlural": "Épisodes",
+  "stats.dualMovies": "Deux films",
+  "stats.dualEpisodes": "Deux épisodes",
+  "stats.dualSeries": "Deux séries",
   "stats.seriesPlural": "Nb de séries",
   "stats.show": "Nb de séries",
   "stats.noAnime": "Hors anime",
@@ -147,7 +150,8 @@ const fr: Record<string, string> = {
   "stats.prevPeriod": "vs période passée",
   "stats.prevAvg": "Moyenne précédente",
   "stats.clear": "Vider le cache des statistiques",
-  "stats.clearScope": "Seuls l’historique local du compte et les genres partagés seront effacés. L’historique en ligne est conservé",
+  "stats.clearScope":
+    "Seuls l’historique local du compte et les genres partagés seront effacés. L’historique en ligne est conservé",
   "stats.cleared": "Cache vidé. Actualisez pour charger l’historique",
   "stats.combined": "Total",
   "stats.separate": "Séparé",
@@ -178,7 +182,7 @@ const fr: Record<string, string> = {
   "stats.weekLabel": "Semaine",
   "stats.storage": "Impossible de sauvegarder localement",
   "stats.partial": "Historique partiel",
-  "stats.limit": "Limite atteinte. Réessayez dans 15 minutes.",
+  "stats.limit": "Limite des statistiques atteinte. La synchronisation reprendra automatiquement",
   "stats.estimated": "Durée de visionnage estimée",
   "stats.missing": "Durée inconnue",
   "collections.feed.more": "Charger plus de collections",
