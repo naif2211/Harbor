@@ -269,6 +269,22 @@ function ratingText(value: string | number | undefined): string | undefined {
   return `${score < 5 ? "\u2606" : "\u2605"} ${score.toFixed(1)}`;
 }
 
+function readingPageLabel(r: NonNullable<MangaReadingState>): string {
+  const hasRange = r.pageEnd != null && r.pageEnd > r.page;
+  const page = hasRange ? `${r.page}-${r.pageEnd}` : r.page;
+  const template = rpcText(config.language).page;
+  return fill(hasRange && template === "Page {p}/{total}" ? "Pages {p}/{total}" : template, {
+    p: page,
+    total: r.totalPages,
+  });
+}
+
+function readingProgress(r: NonNullable<MangaReadingState>): string {
+  // Comma reads naturally; Discord only rewrites "word N, word N" in large_text on
+  // Watching activities, so reading-only puts it in state and reading+music is Listening.
+  return `${r.chapterLabel}, ${readingPageLabel(r)}`;
+}
+
 function combinedDetails(manga: string, song: string): string {
   const separator = " | ";
   const room = 128 - separator.length;
@@ -421,17 +437,15 @@ function computeBase(): Base {
   }
   // Keep the manga title first in Discord's collapsed Details display.
   if (reading && music && config.showMusic && !party && !pausedMusicHidden()) {
-    const page = fill(L.page, { p: reading.page, total: reading.totalPages });
-    const progress = `${reading.chapterLabel}, ${page}`;
     if (config.hideTitle) {
       return {
         payload: {
           details: L.readingMusic,
-          state: reading.page > 0 ? page : undefined,
+          state: reading.page > 0 ? readingPageLabel(reading) : undefined,
           activityType: "listening",
           paused: music.paused,
         },
-        key: `read-music:hide:${reading.page}/${reading.totalPages}:${music.paused}`,
+        key: `read-music:hide:${readingPageLabel(reading)}:${music.paused}`,
       };
     }
     const title = stripColorTag(reading.title);
@@ -452,10 +466,8 @@ function computeBase(): Base {
           ]
         : websiteButtons();
     const details = combinedDetails(title, music.title);
-    const state = clipPresence(
-      `${progress} | ${music.paused ? `${L.paused} | ` : ""}${music.artist}`,
-      128,
-    );
+    const state = reading.chapterName ? clipPresence(reading.chapterName, 128) : undefined;
+    const largeText = clipPresence(readingProgress(reading), 128);
     const live =
       !music.paused &&
       musicStartTs != null &&
@@ -466,7 +478,7 @@ function computeBase(): Base {
         details,
         state,
         posterUrl: poster,
-        largeText: clipPresence(title, 128),
+        largeText,
         smallImageUrl: artwork,
         smallText: artwork ? clipPresence(`${music.title} | ${music.artist}`, 128) : undefined,
         smallUrl:
@@ -481,6 +493,7 @@ function computeBase(): Base {
         "read-music",
         details,
         state,
+        largeText,
         poster,
         artwork,
         music.title,
@@ -551,15 +564,16 @@ function computeBase(): Base {
       return {
         payload: {
           details: L.reading,
-          state:
-            reading.page > 0
-              ? fill(L.page, { p: reading.page, total: reading.totalPages })
-              : undefined,
+          state: reading.page > 0 ? readingPageLabel(reading) : undefined,
         },
-        key: `read:hide:${reading.page}/${reading.totalPages}`,
+        key: `read:hide:${readingPageLabel(reading)}`,
       };
     }
-    const state = `${reading.chapterLabel}, ${fill(L.page, { p: reading.page, total: reading.totalPages })}`;
+    const progress = readingProgress(reading);
+    const state = clipPresence(
+      reading.chapterName ? `${progress} | ${reading.chapterName}` : progress,
+      128,
+    );
     const title = stripColorTag(reading.title);
     const poster = config.showPoster
       ? cardImage(mangaDiscordCover(reading.cover, title, reading.mangaId), config.squarePosters)
@@ -569,9 +583,9 @@ function computeBase(): Base {
         details: title,
         state,
         posterUrl: poster,
-        largeText: title,
+        largeText: clipPresence(title, 128),
       },
-      key: `read:${reading.title}|${state}|${poster ?? ""}`,
+      key: `read:${reading.title}|${state ?? ""}|${progress}|${poster ?? ""}`,
     };
   }
   if (browse && config.showWhenBrowsing) {
