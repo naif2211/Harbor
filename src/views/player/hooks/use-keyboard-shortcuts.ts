@@ -464,6 +464,7 @@ export function useKeyboardShortcuts(params: {
   togglePlayRef.current = () => {
     const pausing = mediaRef.current.status === "playing";
     playPauseToggle();
+    if (!settings.playerPlayPauseHud) return;
     onOsd?.({
       icon: pausing ? "pause" : "play",
       title: t("Playback"),
@@ -501,6 +502,7 @@ export function useKeyboardShortcuts(params: {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (typeof e.key !== "string" || !e.key) return;
       if (!e.key.startsWith("Media") && !isPlayerHotkeyTarget(e)) return;
       const match = createHotkeyMatcher(e, overrides, "Player");
       // Even a remapped close key must leave native button activation to the dialog.

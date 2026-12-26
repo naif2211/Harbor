@@ -69,7 +69,7 @@ function write(sources: EBookSource[]): boolean {
   return saved;
 }
 
-function sourceId(kind: EBookSource["kind"], location: string): string {
+export function sourceId(kind: EBookSource["kind"], location: string): string {
   let hash = 2166136261;
   for (const char of location) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
   return `${kind}:${(hash >>> 0).toString(36)}`;
@@ -84,13 +84,14 @@ export function subscribeEBookSources(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function addEBookFolder(path: string): boolean {
+export function addEBookFolder(path: string, displayName?: string): boolean {
   const location = path.trim();
   if (!location) return false;
   const sources = read();
   if (sources.some((source) => source.kind === "local" && source.location === location))
     return true;
-  const name = location.split(/[\\/]/).filter(Boolean).at(-1) || "Local eBooks";
+  const name =
+    displayName?.trim() || location.split(/[\\/]/).filter(Boolean).at(-1) || "Local eBooks";
   return write([...sources, { id: sourceId("local", location), name, kind: "local", location }]);
 }
 

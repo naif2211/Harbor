@@ -20,7 +20,9 @@ import android.webkit.WebView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.activity.result.ActivityResult
 import androidx.appcompat.app.AppCompatActivity
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
@@ -51,18 +53,37 @@ class PhonePlayerPlugin(private val host: Activity) : Plugin(host) {
         }
     }
 
+    @ActivityCallback
+    fun bookFolderPicked(invoke: Invoke, result: ActivityResult) {
+        BookFolders.picked(host.contentResolver, invoke, result)
+    }
+
     @Command
     fun systemAction(invoke: Invoke) {
         host.runOnUiThread {
             try {
                 val data = JSONObject(invoke.getRawArgs())
                 when (data.getString("action")) {
+                    "pickBookFolder" -> {
+                        startActivityForResult(invoke, BookFolders.picker(), "bookFolderPicked")
+                        return@runOnUiThread
+                    }
+                    "listBookFolder", "forgetBookFolder" -> {
+                        BookFolders.access(host.contentResolver, invoke, data)
+                        return@runOnUiThread
+                    }
                     "log" -> {
                         invoke.resolve(JSObject().apply { put("text", PhoneLog.read()) })
                         return@runOnUiThread
                     }
                     "abi" -> {
-                        invoke.resolve(JSObject().apply { put("abi", if (android.os.Build.SUPPORTED_ABIS.first() == "x86_64") "x86_64" else "arm64") })
+                        // A TV may prefer arm64 while running Harbor in a 32-bit process.
+                        val abi = when {
+                            !android.os.Process.is64Bit() -> "armeabi-v7a"
+                            android.os.Build.SUPPORTED_ABIS.first() == "x86_64" -> "x86_64"
+                            else -> "arm64"
+                        }
+                        invoke.resolve(JSObject().apply { put("abi", abi) })
                         return@runOnUiThread
                     }
                     "install" -> {
@@ -655,8 +676,17 @@ private class Playback(
             put("volume", (mpv.getPropertyDouble("volume") ?: 100.0) / 100)
             put("rate", mpv.getPropertyDouble("speed") ?: 1.0)
             if (!audioOnly && loaded) {
-                put("videoWidth", mpv.getPropertyInt("width") ?: 0)
-                put("videoHeight", mpv.getPropertyInt("height") ?: 0)
+                val width = mpv.getPropertyInt("width") ?: 0
+                val height = mpv.getPropertyInt("height") ?: 0
+                put("videoSourceWidth", width)
+                put("videoSourceHeight", height)
+                put("videoWidth", mpv.getPropertyInt("dwidth") ?: width)
+                put("videoHeight", mpv.getPropertyInt("dheight") ?: height)
+                // Shader selection needs the surface pixels occupied by the picture, excluding bars.
+                val surfaceWidth = mpv.getPropertyInt("osd-dimensions/w") ?: 0
+                val left = mpv.getPropertyInt("osd-dimensions/ml") ?: 0
+                val right = mpv.getPropertyInt("osd-dimensions/mr") ?: 0
+                put("videoPresentedWidth", (surfaceWidth - left - right).coerceAtLeast(0))
                 put("bufferedSec", position + (mpv.getPropertyDouble("demuxer-cache-duration") ?: 0.0))
                 put("subDelaySec", mpv.getPropertyDouble("sub-delay") ?: 0.0)
                 put("audioDelaySec", mpv.getPropertyDouble("audio-delay") ?: 0.0)
