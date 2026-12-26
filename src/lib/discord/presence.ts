@@ -1,10 +1,18 @@
+import { HARBOR_API_BASE } from "@/lib/config/endpoints";
 import type { MangaReadingState } from "@/lib/manga-reading-state";
 import type { UiLanguage } from "@/lib/i18n/languages";
 import { stripColorTag } from "@/lib/manga/title";
 import { mangaDiscordCover, onMangaCoverResolved } from "./manga-cover";
 import { fill, rpcText } from "./phrases";
 import { cardImage } from "./square-poster";
-import { profileFor, type DiscordTitleProfile } from "./title-profiles";
+import type { EpisodeSiteInfo } from "./episode-info";
+import {
+  baseId,
+  discordLinkSite,
+  profileFor,
+  type DiscordLinkSite,
+  type DiscordTitleProfile,
+} from "./title-profiles";
 
 const IS_TAURI = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -17,9 +25,10 @@ const BUTTON_LABEL_MAX = 32;
 /** How long a paused song keeps its presence before it clears. */
 const MUSIC_PAUSED_HIDE_MS = 3500;
 
-export type DiscordLinkSite = "imdb" | "simkl" | "tmdb";
+export type { DiscordLinkSite };
 
 type DiscordConfig = {
+  android?: boolean;
   enabled: boolean;
   hideTitle: boolean;
   showWhenPaused: boolean;
@@ -83,6 +92,8 @@ export type PlaybackPresence = {
   episodeTmdbUrl?: string;
   /** IMDb score of what plays: the episode's own when the season is known, else the title's. */
   rating?: string | number;
+  /** Episode score and air year per link site, for the small badge. */
+  siteInfo?: EpisodeSiteInfo;
   paused: boolean;
   positionSec: number;
   durationSec: number;
@@ -91,6 +102,7 @@ export type PlaybackPresence = {
 export type BrowsePresence = {
   /** Meta id of the browsed title, used to find its own card settings. */
   metaId?: string;
+  metaType?: string;
   details?: string;
   state?: string;
   largeImage?: string;
@@ -130,7 +142,7 @@ let config: DiscordConfig = {
   showMusic: true,
   hideMusicWhenPaused: true,
   showWebsiteButton: true,
-  linkSite: "imdb",
+  linkSite: "harbor",
   showTitleLink: true,
   showEpisodeLink: true,
   showDescription: false,
@@ -161,7 +173,8 @@ async function call(cmd: string, args?: Record<string, unknown>): Promise<void> 
   if (!IS_TAURI) return;
   try {
     const { invoke } = await import("@tauri-apps/api/core");
-    await invoke(cmd, args);
+    if (config.android) await invoke("android_discord", { request: { cmd, ...args } });
+    else await invoke(cmd, args);
   } catch {
     /* discord not running or disabled; harmless */
   }
@@ -185,46 +198,43 @@ function clipPresence(value: string, limit: number): string {
   return `${cut.replace(/[\s,;:.\-\u2013\u2014]+$/u, "")}\u2026`;
 }
 
-function websiteButtons(
+function getHarborButton(
   show: boolean = config.showWebsiteButton,
   language: UiLanguage = config.language,
 ): Array<{ label: string; url: string }> {
   if (!show) return [];
-  return [{ label: clipPresence(rpcText(language).website, BUTTON_LABEL_MAX), url: WEBSITE_URL }];
+  return [{ label: clipPresence(rpcText(language).getHarbor, BUTTON_LABEL_MAX), url: WEBSITE_URL }];
 }
 
-const SITE_NAMES: Record<DiscordLinkSite, string> = {
-  imdb: "IMDb",
-  simkl: "SIMKL",
-  tmdb: "TMDB",
-};
-
-function linkSiteName(site: DiscordLinkSite = config.linkSite): string {
-  return SITE_NAMES[site] ?? SITE_NAMES.imdb;
-}
-
-type LinkUrls = { imdb?: string; simkl?: string; tmdb?: string };
+type LinkUrls = Partial<Record<DiscordLinkSite, string>>;
 
 /** The page the buttons open: the chosen site, or the first other one that has a link. */
-function linkSiteUrl(urls: LinkUrls, site: DiscordLinkSite = config.linkSite): string | undefined {
+function linkSiteEffective(urls: LinkUrls, site: DiscordLinkSite): DiscordLinkSite {
   const order: DiscordLinkSite[] = [site, "imdb", "simkl", "tmdb"];
-  for (const s of order) {
-    const url = urls[s];
-    if (url) return url;
-  }
-  return undefined;
+  return order.find((candidate) => urls[candidate]) ?? site;
 }
 
-/** Which site actually supplied the URL that linkSiteUrl returns. */
-function linkSiteEffective(
-  urls: LinkUrls,
-  site: DiscordLinkSite = config.linkSite,
-): DiscordLinkSite | undefined {
-  const order: DiscordLinkSite[] = [site, "imdb", "simkl", "tmdb"];
-  for (const s of order) {
-    if (urls[s]) return s;
+export function harborTitleUrl(
+  imdbId: string | undefined,
+  type: string | undefined,
+  season?: number,
+  episode?: number,
+): string | undefined {
+  if (type !== "movie" && type !== "series") return undefined;
+  if (!imdbId || !/^tt\d{7,10}$/.test(imdbId)) return undefined;
+  const title = `${HARBOR_API_BASE}/themes/api/title/${type}/${imdbId}`;
+  if (season === undefined && episode === undefined) return title;
+  if (type !== "series") return undefined;
+  for (const n of [season, episode]) {
+    if (n == null || !Number.isInteger(n) || n < 0 || n > 9999) return undefined;
   }
-  return undefined;
+  return `${title}/${season}/${episode}`;
+}
+
+/** The IMDb id of a title, also when it was opened by its TMDB or anime id. */
+function imdbIdOf(metaId: string | undefined, imdbUrl: string | undefined): string | undefined {
+  const id = baseId(metaId);
+  return id.startsWith("tt") ? id : imdbUrl?.match(/\/title\/(tt\d+)/)?.[1];
 }
 
 const TMDB_PAGE = "https://www.themoviedb.org";
@@ -269,6 +279,60 @@ function ratingText(value: string | number | undefined): string | undefined {
   return `${score < 5 ? "\u2606" : "\u2605"} ${score.toFixed(1)}`;
 }
 
+/** The small-badge score: always a bright star, as in "\u2b50 8.4 \u2022 2025". */
+function badgeRatingText(value: string | number | undefined): string | undefined {
+  const score = typeof value === "number" ? value : Number.parseFloat(value ?? "");
+  if (!Number.isFinite(score) || score <= 0 || score > 10) return undefined;
+  return `\u2b50 ${score.toFixed(1)}`;
+}
+
+/** A full air date (day, month and year) in the card's language. */
+function isRtlLanguage(language: string): boolean {
+  const base = language.trim().toLowerCase().split("-")[0] ?? "";
+  return base === "ar" || base === "he" || base === "fa" || base === "ur";
+}
+
+function badgeDateText(date: string | undefined, language: string): string | undefined {
+  if (!date) return undefined;
+  const value = date.length === 10 ? `${date}T00:00:00Z` : date;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  try {
+    const formatted = new Intl.DateTimeFormat(language, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(parsed);
+    // Right-to-left languages read the day first, so wrap the date in marks that
+    // keep that order when Discord draws it in a left-to-right card.
+    return isRtlLanguage(language) ? `\u200F${formatted}\u200F` : formatted;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Episode score and full air date from the chosen link site, else any site that has them. */
+function episodeBadgeText(
+  playback: PlaybackPresence,
+  site: DiscordLinkSite,
+  fallbackSite: DiscordLinkSite,
+  language: string,
+): string | undefined {
+  const info = playback.siteInfo;
+  if (!info) return undefined;
+  const order: DiscordLinkSite[] = [site, fallbackSite, "imdb", "tmdb", "simkl"];
+  for (const candidate of order) {
+    const entry = info[candidate === "harbor" ? "imdb" : candidate];
+    if (!entry) continue;
+    const dateText =
+      badgeDateText(entry.date, language) ?? (entry.year ? String(entry.year) : undefined);
+    const parts = [badgeRatingText(entry.rating), dateText].filter(Boolean);
+    if (parts.length > 0) return parts.join(" \u00b7 ");
+  }
+  return undefined;
+}
+
 function readingPageLabel(r: NonNullable<MangaReadingState>): string {
   const hasRange = r.pageEnd != null && r.pageEnd > r.page;
   const page = hasRange ? `${r.page}-${r.pageEnd}` : r.page;
@@ -279,10 +343,10 @@ function readingPageLabel(r: NonNullable<MangaReadingState>): string {
   });
 }
 
-function readingProgress(r: NonNullable<MangaReadingState>): string {
-  // Comma reads naturally; Discord only rewrites "word N, word N" in large_text on
-  // Watching activities, so reading-only puts it in state and reading+music is Listening.
-  return `${r.chapterLabel}, ${readingPageLabel(r)}`;
+function readingProgress(r: NonNullable<MangaReadingState>, separator = ", "): string {
+  // Discord rewrites "word N, word N" in large_text into an "SNE M" badge on the
+  // compact card too, so combined presence keeps the comma out of its cover text.
+  return `${r.chapterLabel}${separator}${readingPageLabel(r)}`;
 }
 
 function combinedDetails(manga: string, song: string): string {
@@ -319,6 +383,7 @@ function computeBase(): Base {
     const showWebsite = playbackProfile?.showWebsiteButton ?? config.showWebsiteButton;
     const hideTitle = config.hideTitle || playbackProfile?.showName === false;
     const showPoster = playbackProfile ? playbackProfile.showPoster : config.showPoster;
+    const fitPoster = playbackProfile?.squarePosters ?? config.squarePosters;
     const showDescription = playbackProfile
       ? playbackProfile.showDescription
       : config.showDescription;
@@ -347,7 +412,8 @@ function computeBase(): Base {
     const rawDescription = playback.episodeDescription?.trim() || undefined;
     // Arabic text reads right to left; force that direction so the trailing
     // period sits on the left instead of the right.
-    const isArabic = (cardLanguage === "app" ? config.language : cardLanguage) === "ar";
+    const cardLang = cardLanguage === "app" ? config.language : cardLanguage;
+    const isArabic = cardLang === "ar";
     const epDescription =
       rawDescription && isArabic ? `\u200F${rawDescription}\u200F` : rawDescription;
     // The name owns the first line, and the score follows it: for an episode that is the
@@ -368,71 +434,87 @@ function computeBase(): Base {
     const stateBase =
       showDescription && epDescription ? epDescription : playback.paused ? LP.paused : quietLine;
     const state = stateBase ? clipPresence(stateBase, 128) : undefined;
-    // "Season {s}, Episode {e}" in large_text makes Discord render the S{s}E{e} TV badge.
+    // The cover text names the show or movie with its year, for episodes too.
     const titlePart =
       playback.year != null ? `${playback.title} (${playback.year})` : playback.title;
-    const largeText = hasEpisode
-      ? `Season ${playback.season}, Episode ${playback.episode}`
-      : clipPresence(titlePart, 128);
-    const smallText = hasEpisode
-      ? `Season ${playback.season ?? 0}, Episode ${playback.episode ?? 0}`
-      : undefined;
+    const largeText = clipPresence(titlePart, 128);
+    const id = imdbIdOf(playback.metaId, playback.imdbUrl);
+    // Anime catalogues count seasons their own way, so their numbers may name another episode.
+    const sameNumbers = /^(tt|tmdb:)/.test(playback.metaId ?? "");
     const titleUrls = {
+      harbor: harborTitleUrl(id, playback.metaType),
       imdb: playback.imdbUrl,
       simkl: playback.simklUrl,
       tmdb: playback.tmdbUrl,
     };
     const episodeUrls = {
+      harbor:
+        hasEpisode && sameNumbers
+          ? harborTitleUrl(id, playback.metaType, playback.season, playback.episode)
+          : undefined,
       imdb: playback.episodeImdbUrl,
       simkl: playback.episodeSimklUrl,
       tmdb: playback.episodeTmdbUrl,
     };
-    const titleHref = linkSiteUrl(titleUrls, site);
-    const episodeHref = linkSiteUrl(episodeUrls, site);
-    const titleSite = linkSiteEffective(titleUrls, site) ?? site;
-    const episodeSite = linkSiteEffective(episodeUrls, site) ?? site;
+    const titleSite = linkSiteEffective(titleUrls, site);
+    const episodeSite = linkSiteEffective(episodeUrls, site);
+    const titleHref = showTitleLink ? titleUrls[titleSite] : undefined;
+    const episodeHref = showEpisodeLink ? episodeUrls[episodeSite] : undefined;
+    // The small circle names the episode's score and full air date for the chosen site.
+    const smallText = hasEpisode
+      ? (episodeBadgeText(playback, site, titleSite, cardLang) ??
+        `Season ${playback.season ?? 0}, Episode ${playback.episode ?? 0}`)
+      : undefined;
     const buttons: Array<{ label: string; url: string }> = [];
-    if (showTitleLink && titleHref && titleHref.length <= 512) {
+    if (titleHref && titleHref.length <= 512) {
       buttons.push({
-        label: clipPresence(fill(LP.viewOn, { site: linkSiteName(titleSite) }), BUTTON_LABEL_MAX),
+        label: clipPresence(
+          fill(LP.viewOn, { site: discordLinkSite(titleSite).label }),
+          BUTTON_LABEL_MAX,
+        ),
         url: titleHref,
       });
     }
-    if (showEpisodeLink && episodeHref && episodeHref.length <= 512 && episodeHref !== titleHref) {
+    if (episodeHref && episodeHref.length <= 512 && episodeHref !== titleHref) {
       buttons.push({
         label: clipPresence(
-          fill(LP.viewEpisodeOn, { site: linkSiteName(episodeSite) }),
+          fill(LP.viewEpisodeOn, { site: discordLinkSite(episodeSite).label }),
           BUTTON_LABEL_MAX,
         ),
         url: episodeHref,
       });
     }
-    buttons.push(
-      ...websiteButtons(showWebsite, cardLanguage === "app" ? config.language : cardLanguage),
-    );
+    // Discord shows two buttons. "Get Harbor" keeps the second one; the episode's page is
+    // still a click on the small badge away.
+    const getHarbor = getHarborButton(showWebsite, cardLang);
+    const shownButtons = [...buttons.slice(0, 2 - getHarbor.length), ...getHarbor];
+    const payload: Record<string, unknown> = {
+      // The show or movie name becomes Discord's "Watching <name>" status line.
+      name: clipPresence(playback.title, 128),
+      statusDisplayType: "name",
+      details,
+      state,
+      posterUrl: showPoster ? cardImage(playback.posterUrl, fitPoster) : undefined,
+      // Clicking the cover opens the show on the chosen site; the small episode badge
+      // opens the episode itself.
+      largeUrl: titleHref,
+      smallImageUrl: (showPoster && playback.smallImageUrl) || undefined,
+      smallUrl: episodeHref,
+      largeText,
+      smallText,
+      buttons: shownButtons,
+      startTs: live && showTimestamp ? nowSec - Math.floor(playback.positionSec) : undefined,
+      endTs: live && showTimestamp ? nowSec + Math.floor(remaining) : undefined,
+      paused: playback.paused,
+    };
+    // Every visible field joins the key so a button, badge or text change always resends.
     return {
-      payload: {
-        // The show or movie name becomes Discord's "Watching <name>" status line.
-        name: clipPresence(playback.title, 128),
-        statusDisplayType: "name",
-        details,
-        state,
-        posterUrl: showPoster ? cardImage(playback.posterUrl, config.squarePosters) : undefined,
-        // Clicking the cover opens the show on IMDb; the small episode badge opens
-        // the episode itself.
-        largeUrl: titleHref,
-        smallImageUrl: (showPoster && playback.smallImageUrl) || undefined,
-        smallUrl: playback.smallImageUrl ? episodeHref : undefined,
-        largeText,
-        smallText,
-        // While something plays, both buttons belong to IMDb; the website button would
-        // take the second slot and hide the episode link.
-        buttons: buttons.slice(0, 2),
-        startTs: live && showTimestamp ? nowSec - Math.floor(playback.positionSec) : undefined,
-        endTs: live && showTimestamp ? nowSec + Math.floor(remaining) : undefined,
-        paused: playback.paused,
-      },
-      key: `play:${playback.title}|${details}|${state ?? ""}|${playback.paused}|${playback.posterUrl ?? ""}|${playback.smallImageUrl ?? ""}|${playback.season ?? ""}|${playback.episode ?? ""}|${epTitle ?? ""}|${titleHref ?? ""}|${episodeHref ?? ""}|${rating ?? ""}|${titleSite}|${cardLanguage}|${live ? "ts" : "nots"}`,
+      payload,
+      key: `play:${JSON.stringify({
+        ...payload,
+        startTs: payload.startTs != null ? "ts" : null,
+        endTs: payload.endTs != null ? "ts" : null,
+      })}`,
     };
   }
   // Keep the manga title first in Discord's collapsed Details display.
@@ -457,17 +539,17 @@ function computeBase(): Base {
     const buttons = joinUrl
       ? [
           { label: clipPresence(L.listenAlong, BUTTON_LABEL_MAX), url: joinUrl },
-          ...websiteButtons(),
+          ...getHarborButton(),
         ]
       : music.trackUrl
         ? [
             { label: clipPresence(L.listenInHarbor, BUTTON_LABEL_MAX), url: music.trackUrl },
-            ...websiteButtons(),
+            ...getHarborButton(),
           ]
-        : websiteButtons();
+        : getHarborButton();
     const details = combinedDetails(title, music.title);
     const state = reading.chapterName ? clipPresence(reading.chapterName, 128) : undefined;
-    const largeText = clipPresence(readingProgress(reading), 128);
+    const largeText = clipPresence(readingProgress(reading, " \u00b7 "), 128);
     const live =
       !music.paused &&
       musicStartTs != null &&
@@ -530,14 +612,14 @@ function computeBase(): Base {
     const buttons = joinUrl
       ? [
           { label: clipPresence(L.listenAlong, BUTTON_LABEL_MAX), url: joinUrl },
-          ...websiteButtons(),
+          ...getHarborButton(),
         ]
       : music.trackUrl
         ? [
             { label: clipPresence(L.listenInHarbor, BUTTON_LABEL_MAX), url: music.trackUrl },
-            ...websiteButtons(),
+            ...getHarborButton(),
           ]
-        : websiteButtons();
+        : getHarborButton();
     return {
       payload: {
         details: music.title,
@@ -593,6 +675,7 @@ function computeBase(): Base {
     if (browseProfile?.hidden) return null;
     const hideTitle = config.hideTitle || browseProfile?.showName === false;
     const showPoster = browseProfile ? browseProfile.showPoster : config.showPoster;
+    const fitPoster = browseProfile?.squarePosters ?? config.squarePosters;
     const showTitleLink = browseProfile
       ? (browseProfile.showTitleLink ?? browseProfile.showLinks)
       : config.showTitleLink;
@@ -614,29 +697,32 @@ function computeBase(): Base {
     const largeText = isManga
       ? stripColorTag(browse.largeText ?? browse.details ?? "")
       : (browse.largeText ?? browse.details);
+    // Only manga covers need the AniList safety lookup. Movies, series and season
+    // covers keep their real artwork.
     const largeImage = isManga
       ? mangaDiscordCover(browse.largeImage, largeText, browse.id)
       : browse.largeImage;
-    const poster = showPoster ? cardImage(largeImage, config.squarePosters) : undefined;
+    const poster = showPoster ? cardImage(largeImage, fitPoster) : undefined;
     const browseUrls = {
+      harbor: harborTitleUrl(imdbIdOf(browse.metaId, browse.imdbUrl), browse.metaType),
       imdb: browse.imdbUrl,
       simkl: browse.simklUrl,
       tmdb: browse.tmdbUrl,
     };
-    const titleHref = linkSiteUrl(browseUrls, browseSite);
-    const browseTitleSite = linkSiteEffective(browseUrls, browseSite) ?? browseSite;
+    const browseTitleSite = linkSiteEffective(browseUrls, browseSite);
+    const titleHref = showTitleLink ? browseUrls[browseTitleSite] : undefined;
     const buttons: Array<{ label: string; url: string }> = [];
-    if (showTitleLink && titleHref && titleHref.length <= 512) {
+    if (titleHref && titleHref.length <= 512) {
       buttons.push({
         label: clipPresence(
-          fill(LB.viewOn, { site: linkSiteName(browseTitleSite) }),
+          fill(LB.viewOn, { site: discordLinkSite(browseTitleSite).label }),
           BUTTON_LABEL_MAX,
         ),
         url: titleHref,
       });
     }
     buttons.push(
-      ...websiteButtons(browseProfile?.showWebsiteButton ?? config.showWebsiteButton, browseLang),
+      ...getHarborButton(browseProfile?.showWebsiteButton ?? config.showWebsiteButton, browseLang),
     );
     const rating = ratingText(browse.rating);
     const wishlist =
@@ -652,7 +738,7 @@ function computeBase(): Base {
         details: clipPresence(details, 128),
         state: state ? clipPresence(state, 128) : undefined,
         posterUrl: poster,
-        // Clicking the poster opens the title on IMDb.
+        // Clicking the poster opens the title on the chosen site.
         largeUrl: titleHref,
         largeText: largeText ? clipPresence(largeText, 128) : undefined,
         buttons: buttons.slice(0, 2),
@@ -687,9 +773,9 @@ function compute(): Computed {
       party.joinUrl && config.showPartyJoin
         ? [
             { label: clipPresence(L.joinParty, BUTTON_LABEL_MAX), url: party.joinUrl },
-            ...websiteButtons(),
+            ...getHarborButton(),
           ]
-        : websiteButtons();
+        : getHarborButton();
     const live = typeof payload.startTs === "number";
     return {
       payload,
@@ -697,7 +783,7 @@ function compute(): Computed {
     };
   }
   if (!base) return { payload: null, key: "clear" };
-  return { payload: { buttons: websiteButtons(), ...base.payload }, key: base.key };
+  return { payload: { buttons: getHarborButton(), ...base.payload }, key: base.key };
 }
 
 function flush(): void {

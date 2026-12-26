@@ -155,7 +155,7 @@ const coverage: Record<string, string> = {
   Character: "Personaggio",
   "Charge a one-time fee only": "Addebitare soltanto una commissione una tantum",
   "Charging double next week": "Preparandosi ad addebitare il doppio la settimana successiva",
-  "Checking {n} items…#one": "Controllo di {n} elemento…#one",
+  "Checking {n} items…#one": "Controllo di {n} elemento…",
   "Chinese (Simplified)": "Cinese (semplificato)",
   "Choose manga download folder": "Scegli la cartella di download dei manga",
   "Choose source": "Scegli sorgente",
@@ -255,7 +255,6 @@ const coverage: Record<string, string> = {
   "Edit your review": "Modifica la tua recensione",
   "Eisner Award Winners": "Vincitori dell'Eisner Award",
   "Eisner Winner": "Vincitore dell'Eisner Award",
-  "Enable Letterboxd integration": "Abilita l'integrazione con Letterboxd",
   "Enter a URL or path.": "Inserisci un URL o un percorso.",
   "Enter your code": "Inserisci il tuo codice",
   Entertainment: "Intrattenimento",
@@ -596,7 +595,7 @@ const coverage: Record<string, string> = {
   "Save dialog failed": "Impossibile aprire la finestra di salvataggio",
   "Save your recovery code": "Salva il codice di recupero",
   "Saved {n} entries to {path}. Send us that file.#one":
-    "Salvata {n} voce in {path}. Inviaci il file.#one",
+    "Salvata {n} voce in {path}. Inviaci il file.",
   "Saved {when} from Harbor {app}. Your Stremio sign-in stays as is.":
     "Salvato {when} da Harbor {app}. Il tuo accesso a Stremio resta invariato.",
   "Scanning your library…": "Scansione della raccolta…",
@@ -743,7 +742,7 @@ const coverage: Record<string, string> = {
   "Unlike list": "Togli Mi piace alla Lista",
   Unlink: "Scollega",
   "Up {n} spots this week": "Sale di {n} posizioni questa settimana",
-  "Up {n} spots this week#one": "Sale di {n} posizione questa settimana#one",
+  "Up {n} spots this week#one": "Sale di {n} posizione questa settimana",
   "Up {n} this week": "Sale di {n} questa settimana",
   Upcoming: "In arrivo",
   "Update ready": "Aggiornamento pronto",
@@ -948,13 +947,13 @@ const coverage: Record<string, string> = {
   "welcome.title": "Benvenuto in Harbor",
   "{avg} avg · {n} rated": "media {avg} · {n} valutati",
   "{chars} chars": "{chars} caratteri",
-  "{count} friends in common#few": "{count} amici in comune#few",
+  "{count} friends in common#few": "{count} amici in comune",
   "{count} volumes": "{count} volumi",
   "{label} icon": "Icona {label}",
   "{name} reached {count} five-star ratings":
     "{name} ha raggiunto {count} valutazioni a cinque stelle",
   "{noms} noms": "{noms} nomination",
-  "{n} awards#few": "{n} premi#few",
+  "{n} awards#few": "{n} premi",
   "{n} episodes on disk": "{n} episodi sul disco",
   "{n} in your Stremio library": "{n} nella tua libreria Stremio",
   "{n} min": "{n} min",
@@ -963,7 +962,7 @@ const coverage: Record<string, string> = {
   "{n} on Trakt": "{n} su Trakt",
   "{n} px/s": "{n} px/s",
   "{n} section fixes. Reset all": "{n} correzioni di sezione. Reimposta tutto",
-  "{n} tabs locked#few": "{n} schede bloccate#few",
+  "{n} tabs locked#few": "{n} schede bloccate",
   "{n} win": "{n} vittoria",
   "{resolution}p above device max {maxResolution}p":
     "{resolution}p supera la risoluzione massima del dispositivo di {maxResolution}p",
@@ -971,7 +970,7 @@ const coverage: Record<string, string> = {
   "{wins} major award wins, {noms} nominations":
     "{wins} vittorie nei premi principali, {noms} candidature",
   "{wins} wins": "{wins} vittorie",
-  "{wins} wins#one": "{wins} vittoria#one",
+  "{wins} wins#one": "{wins} vittoria",
   "#1 this week": "N. 1 questa settimana",
   "1280px (recommended)": "1280 px (consigliato)",
   "300px (small)": "300 px (piccolo)",
@@ -1295,10 +1294,7 @@ const coverage: Record<string, string> = {
     "{count} titoli non mostreranno mai più l'avvertenza sui contenuti.",
   "Paused on Trakt": "In pausa su Trakt",
   "Open Letterboxd profile": "Apri il profilo Letterboxd",
-  "Connect Letterboxd": "Collega Letterboxd",
   "No Letterboxd lists shared yet": "Ancora nessuna lista Letterboxd condivisa",
-  "Link Letterboxd and the films and lists you keep there show up right here.":
-    "Collega Letterboxd e qui compariranno i film e le liste che tieni lì.",
   "Show your Letterboxd card": "Mostra la tua scheda Letterboxd",
   "Off by default. Shows your Letterboxd name, lists and film counts on your profile. Only you can see them. Manage the connection itself in Settings, Letterboxd.":
     "Disattivato per impostazione predefinita. Mostra il nome, le liste e il numero di film di Letterboxd sul tuo profilo. Solo tu puoi vederli. Gestisci la connessione nelle Impostazioni, alla voce Letterboxd.",
@@ -1310,8 +1306,6 @@ const coverage: Record<string, string> = {
   "Paste your TheIntroDB API key": "Incolla la tua chiave API TheIntroDB",
   "Optional. TheIntroDB answers without a key, but a key raises your rate limit so timing keeps arriving when you binge. Get one at":
     "Facoltativo. TheIntroDB risponde anche senza chiave, ma una chiave aumenta il limite di richieste, così i tempi continuano ad arrivare durante le maratone. Ottienine una su",
-  "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.":
-    "Linking your Discord account also joins you to Harbor's Discord server, so the bot can send your Backup keys privately.",
   "Largest first": "Prima i più grandi",
   "Smallest first": "Prima i più piccoli",
   "Default order": "Ordine predefinito",
@@ -1329,18 +1323,7 @@ const coverage: Record<string, string> = {
   "Increase the subtitle text size.": "Aumenta la dimensione del testo dei sottotitoli.",
   "Audio: {name}": "Audio: {name}",
   "Subtitle size: {size}": "Dimensione sottotitoli: {size}",
-  "Save to library": "Save to library",
   "In library": "In library",
-  "In your library": "In your library",
-  'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.':
-    'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.',
-  "Add to all trackers": "Add to all trackers",
-  "Remove from all trackers": "Remove from all trackers",
-  "Remove from all trackers?": "Remove from all trackers?",
-  "This removes the title from every connected tracker. Simkl completed or watching titles stay unchanged; AniList and MyAnimeList list progress may be removed.":
-    "This removes the title from every connected tracker. Simkl completed or watching titles stay unchanged; AniList and MyAnimeList list progress may be removed.",
-  "Updated: {providers}.": "Updated: {providers}.",
-  "No changes were made.": "No changes were made.",
   "Maps HDR sources to SDR. Works with embedded playback and SDR displays.":
     "Converte le sorgenti HDR in SDR. Funziona con la riproduzione integrata e gli schermi SDR.",
   "Uses mpv's native window and automatic Wayland color management (mpv 0.41 or newer recommended). Requires a compatible GPU driver, compositor and HDR-enabled display. X11 falls back to SDR. Restart playback to apply.":

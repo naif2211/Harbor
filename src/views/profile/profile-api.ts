@@ -2,6 +2,7 @@ import { publishProfileCardSummary } from "@/lib/social/profile-card-summary";
 import {
   foldHandle,
   ownProfileReadStart,
+  ownProfileWriteStart,
   reportOwnProfileRead,
 } from "@/lib/social/own-profile-sink";
 import { safeFetch } from "@/lib/safe-fetch";
@@ -103,6 +104,15 @@ export async function fetchSummary(handle: string, signal?: AbortSignal) {
 
 function recordSharingFrom(summary: ProfileSummary, startedAt: number): ProfileSummary {
   reportOwnProfileRead(summary, startedAt);
+  // A successful clear removes the legacy field. A failed clear retries on the next owner read.
+  if (
+    summary.isOwner &&
+    sameHandle(currentAuthor()?.handle, summary.handle) &&
+    "letterboxd" in summary &&
+    summary.letterboxd != null
+  ) {
+    void mutate("/me/profile", "PATCH", { letterboxd: null }).catch(() => {});
+  }
   return summary;
 }
 
@@ -168,12 +178,13 @@ export async function setCommentLike(
   return { liked: result.liked, likeCount: result.likeCount };
 }
 
-export async function saveSettings(input: ProfileSettingsInput): Promise<ProfileSummary> {
+export async function saveSettings(input: Partial<ProfileSettingsInput>): Promise<ProfileSummary> {
+  const started = ownProfileWriteStart();
   const res = await mutate("/me/profile", "PATCH", input);
   const summary = (await res.json()) as ProfileSummary;
   if (input.showJoinDate !== undefined && summary.showJoinDate !== input.showJoinDate)
     throw new Error("Join-date privacy requires the latest backend deployment.");
-  publishProfileCardSummary(summary);
+  publishProfileCardSummary(summary, started);
   return summary;
 }
 

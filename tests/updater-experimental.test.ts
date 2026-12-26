@@ -366,15 +366,16 @@ function harness(
       },
       "./beta-return": betaReturn,
       "./handoff": handoff,
-      "@/lib/backup": { buildBackup: async () => ({ format: "harbor-backup", data: {} }) },
+      "@/lib/backup": { buildSafetyCopy: async () => '{"format":"harbor-backup"}' },
       "@tauri-apps/api/app": {
         async getVersion() {
           return options.version ?? "0.9.121";
         },
       },
       "@tauri-apps/api/core": {
-        async invoke(command: string) {
+        async invoke(command: string, args?: { content: string }) {
           if (command === "handoff_save_backup") {
+            assert.equal(args?.content, '{"format":"harbor-backup"}');
             calls.backup++;
             if (config.backupFailure) throw new Error("Backup failed");
           }
@@ -1003,19 +1004,33 @@ test("backups neither enroll another device nor erase this device's channel or s
       "@/lib/download-text": empty,
       "@/lib/profile-sync/backup-payload": { buildSyncBackup: () => ({}) },
       "@/lib/theme-storage": empty,
+      "@/lib/custom-themes": { backupCustomThemes: async () => "[]" },
+      "@/lib/font-storage": { loadAllFontData: async () => ({}) },
       "@/lib/profiles": { readAllProfilesIdentity: () => [] },
       "@/lib/active-profile-id": { activeProfileId: () => "local" },
       "@/lib/secret-store": {
         getAllSecrets: () => ({}),
         isSecretKey: () => false,
+        isMusicSignInKey: () => false,
+        readMusicSignIns: async () => ({}),
+        restoreMusicSignIns: async () => {},
         flushSecrets: async () => {},
       },
       "@/lib/storage-recovery": h.recovery,
-      "@/lib/durable-store": { flushDurableStore: async () => {} },
+      "@/lib/durable-store": {
+        flushDurableStore: async () => "saved",
+        durableSnapshot: () => ({}),
+        owedDurableKeys: () => [][Symbol.iterator](),
+        durableRemoveItem: (key: string) => h.localStorage.removeItem(key),
+      },
       "@/lib/settings/backup-restore": {
         isSettingsBackupBlob: () => false,
+        settingsCodeHere: () => ({}),
+        isSettingsKey: () => false,
+        posterServicesHere: () => ({}),
         restoreSettingsBackup: async () => {},
       },
+      "@/lib/theme-js-consent": { THEME_JS_CONSENT_KEY: "harbor.theme-js-consent.v1" },
       "@/lib/settings/secret-fields": { isSettingsSecretsKey: () => false },
       "@/lib/iptv/url-credentials": { URL_SECRET_PLACEHOLDER: "***", hasUrlSecrets: () => false },
       "@/lib/local-library": {

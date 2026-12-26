@@ -33,6 +33,21 @@ type Args = {
   onCompleted?: () => void;
 };
 
+type Place = {
+  chapter: string;
+  page: number;
+  position?: { page: number; fraction?: number };
+};
+
+/** Another way of reading forgets the position within a page, which turns no page. */
+function isSamePlace(before: Place, now: Place): boolean {
+  if (before.chapter !== now.chapter || before.page !== now.page) return false;
+  if (!before.position || !now.position) return true;
+  return (
+    before.position.page === now.position.page && before.position.fraction === now.position.fraction
+  );
+}
+
 export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: number) => void {
   const {
     pid,
@@ -78,6 +93,10 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
   const idsRef = useRef({ mangaId: manga.id, chapterId: chapter.id });
   idsRef.current = { mangaId: manga.id, chapterId: chapter.id };
 
+  const waiting = useRef<{ pid: string; write: () => void } | null>(null);
+  // Whose reading it is, and the place at which the chapter came to them from somebody else.
+  const reading = useRef<{ pid: string; from: Place | "next" | null }>({ pid, from: null });
+
   const isCompleteNow = (page?: number, lastVisiblePage?: number) => {
     const s = liveRef.current;
     if (s.loading || s.failed || s.total === 0 || !s.settled) return false;
@@ -116,7 +135,7 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const s = liveRef.current;
-        if (s.paged || s.book || !s.settled) return;
+        if (s.paged || s.book || !s.settled || reading.current.from) return;
         fireCompleted();
       });
     };
@@ -159,9 +178,12 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
   ]);
 
   useEffect(() => {
+    // A page is written down a moment after it is turned. The last one still counts for who read it.
+    if (waiting.current && waiting.current.pid !== pid) waiting.current.write();
+    waiting.current = null;
+    if (reading.current.pid !== pid) reading.current = { pid, from: "next" };
     if (
       blockedRef.current() ||
-      book ||
       !settled.current ||
       !resumeReady ||
       loading ||
@@ -170,6 +192,11 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
       !manga.title
     )
       return;
+    // The place where a chapter that was still loading opens is not a page they turned either.
+    const place = { chapter: chapter.id, page: currentPage, position: readingPosition };
+    if (reading.current.from === "next") reading.current.from = place;
+    if (book || (reading.current.from && isSamePlace(reading.current.from, place))) return;
+    reading.current.from = null;
     fireCompleted();
     setMangaReading({
       mangaId: manga.id,
@@ -182,7 +209,8 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
       pageEnd: visiblePageEnd != null ? Math.min(visiblePageEnd, total) : undefined,
       totalPages: total,
     });
-    const t = window.setTimeout(() => {
+    const write = () => {
+      waiting.current = null;
       if (
         blockedRef.current() ||
         idsRef.current.mangaId !== manga.id ||
@@ -211,7 +239,9 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
         fraction: anchor?.fraction,
         updatedAt: Date.now(),
       });
-    }, 700);
+    };
+    waiting.current = { pid, write };
+    const t = window.setTimeout(write, 700);
     return () => window.clearTimeout(t);
   }, [
     currentPage,
@@ -250,6 +280,17 @@ export function useReaderProgress(a: Args): (page: number, lastVisiblePage?: num
       idsRef.current.chapterId !== chapter.id
     )
       return;
+    const from = reading.current.from;
+    if (reading.current.pid !== pid || from === "next") return;
+    // The initial spread may start one page before the restored page.
+    if (
+      from &&
+      from.chapter === chapter.id &&
+      p <= from.page &&
+      from.page < (lastVisiblePage ?? p + 1)
+    )
+      return;
+    reading.current.from = null;
     const page = Math.min(p + 1, total);
     const justCompleted = fireCompleted(p, lastVisiblePage);
     setMangaReading({

@@ -1,7 +1,12 @@
 import { markPlaybackTrace } from "@/lib/perf/playback-trace";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { PlayerBridge } from "@/lib/player/bridge";
 import { cloudWriteId } from "@/lib/stremio";
+import {
+  getPlaybackPosition,
+  getPlaybackStatus,
+  subscribePlaybackClock,
+} from "@/lib/player/playback-clock";
 import { prefetchResumeStart, resolveStartMs } from "@/lib/player/resume-start";
 import type { PlayerSrc } from "@/lib/view";
 import { videoIdFor } from "./use-stremio-sync";
@@ -16,6 +21,9 @@ import { isAnimePlayback, watchedThreshold } from "@/lib/watched-threshold";
 
 const RESUME_PROMPT_MIN_SEC = 30;
 
+/** Where each opening was last seen: a place handed over is only where its first load starts. */
+const lastPlace = new WeakMap<PlayerSrc, number>();
+
 export function useBridgeLoad(params: {
   bridgeRef: RefObject<PlayerBridge | null>;
   inRoomRef: RefObject<boolean>;
@@ -23,6 +31,7 @@ export function useBridgeLoad(params: {
   bridgeReady: boolean;
   bridgeKey: string;
   src: PlayerSrc;
+  androidSrc?: PlayerSrc;
   transcodedUrl: string | null;
   season: number | undefined;
   episode: number | undefined;
@@ -32,6 +41,7 @@ export function useBridgeLoad(params: {
   acknowledgeResume: (action: "resume" | "start-over") => void;
   pendingSeekSec: number | null;
   initialSeek: boolean;
+  startPaused: boolean;
   clearPendingSeek: () => void;
   sourceKey: string;
   resumeReady: boolean;
@@ -63,8 +73,41 @@ export function useBridgeLoad(params: {
   const [initialSeek, setInitialSeek] = useState(false);
   const [readyLoadKey, setReadyLoadKey] = useState<string | null>(null);
   const ackRef = useRef<((action: "resume" | "start-over") => void) | null>(null);
+  const srcRef = useRef(src);
+  srcRef.current = src;
   const sourceIdentity = playerLoadIdentity(src, transcodedUrl ?? src.url, season, episode);
   const sourceKey = `${bridgeKey}|${sourceIdentity}`;
+
+  const restart = useRef<{ identity: string; seconds: number; paused: boolean } | null>(null);
+  const [startPaused, setStartPaused] = useState(src.startPaused === true);
+  const android = !!params.androidSrc;
+  // Read the old clock before usePlayerBridge's passive cleanup resets it.
+  useLayoutEffect(() => {
+    if (!android) return;
+    return () => {
+      if (lastLoadedUrlRef.current !== sourceKey) return;
+      const status = getPlaybackStatus();
+      if (status !== "paused" && status !== "playing") return;
+      restart.current = {
+        identity: sourceIdentity,
+        seconds: getPlaybackPosition(),
+        paused: status === "paused",
+      };
+      lastLoadedUrlRef.current = null;
+    };
+  }, [android, sourceKey, sourceIdentity]);
+
+  const sourceKeyRef = useRef(sourceKey);
+  sourceKeyRef.current = sourceKey;
+  useEffect(
+    () =>
+      subscribePlaybackClock(() => {
+        const sec = getPlaybackPosition();
+        if (sec > 0 && lastLoadedUrlRef.current === sourceKeyRef.current)
+          lastPlace.set(srcRef.current, sec * 1000);
+      }),
+    [],
+  );
 
   useEffect(() => {
     const sessionId = src.proxySessionId;
@@ -108,7 +151,6 @@ export function useBridgeLoad(params: {
     if (!bridgeReady) return;
     const bridge = bridgeRef.current;
     if (!bridge) return;
-    const playUrl = transcodedUrl ?? src.url;
     const loadKey = sourceKey;
     if (lastLoadedUrlRef.current === loadKey) return;
     setPendingResumeSec(null);
@@ -118,9 +160,13 @@ export function useBridgeLoad(params: {
     const isFirstLoad = firstLoadRef.current;
     const isAutoRetry = (src.attempt ?? 0) > 0;
     const isLive = isLivePlaybackSrc(src);
+    const resume = !isLive && restart.current?.identity === sourceIdentity ? restart.current : null;
+    const media = resume && params.androidSrc ? params.androidSrc : src;
+    const playUrl = media === src ? (transcodedUrl ?? src.url) : media.url;
+    const paused = resume?.paused ?? src.startPaused === true;
     let cancelled = false;
     const isCurrent = () =>
-      !cancelled && (!src.continuation || isPlaybackActorCurrent(src.continuation.actor));
+      !cancelled && (!media.continuation || isPlaybackActorCurrent(media.continuation.actor));
     (async () => {
       const openingVid = videoIdFor(
         src,
@@ -133,6 +179,7 @@ export function useBridgeLoad(params: {
         imdbVerified: src.imdbIdVerified === true,
       };
       const shouldResolveResume =
+        !resume &&
         !isLive &&
         !src.startFromZero &&
         src.startPositionMs == null &&
@@ -156,7 +203,8 @@ export function useBridgeLoad(params: {
         return;
       }
       if (!isCurrent()) return;
-      const startMs = src.startPositionMs ?? resolved.ms;
+      const startMs =
+        src.startPositionMs == null ? resolved.ms : (lastPlace.get(src) ?? src.startPositionMs);
       const runtimeMin = src.episode?.runtime ?? null;
       const durationMs = runtimeMin && runtimeMin > 0 ? runtimeMin * 60_000 : 0;
       const finishedNearEnd =
@@ -165,15 +213,16 @@ export function useBridgeLoad(params: {
       // an explicit position and must preserve it regardless of the user's
       // automatic resume preference. That preference only governs stored resume
       // progress when opening an item normally.
-      const hasExplicitStart = src.startPositionMs != null;
+      const hasExplicitStart = !!resume || src.startPositionMs != null;
       const startSec =
-        isLive || src.startFromZero
+        resume?.seconds ??
+        (isLive || src.startFromZero
           ? 0
           : (hasExplicitStart
               ? startMs
               : !resumePlaybackRef.current || finishedNearEnd
                 ? 0
-                : startMs) / 1000;
+                : startMs) / 1000);
       const guestInRoom = inRoomRef.current && !isHostRef.current;
       const eligibleForPrompt =
         isFirstLoad &&
@@ -188,15 +237,15 @@ export function useBridgeLoad(params: {
       try {
         await bridge.load({
           url: playUrl,
-          selectInitialTracks: initialTrackSelector(src, settings),
+          selectInitialTracks: initialTrackSelector(media, settings),
           traceId: src.playbackTraceId,
-          startupProfile: playbackStartupProfile(src.streamRef),
-          subtitles: src.subtitles,
-          notWebReady: src.notWebReady,
+          startupProfile: playbackStartupProfile(media.streamRef),
+          subtitles: media.subtitles,
+          notWebReady: media.notWebReady,
           isLive,
-          headers: src.headers,
+          headers: media.headers,
           title: [src.title, src.subtitle].filter(Boolean).join(" - "),
-          startPaused: eligibleForPrompt || src.startPaused === true || guestInRoom,
+          startPaused: eligibleForPrompt || paused || guestInRoom,
           // Supply resume to the initial load so mpv/HTML5 never start at zero
           // while a later seek races automatic intro skipping.
           startAtSec:
@@ -209,6 +258,8 @@ export function useBridgeLoad(params: {
         return;
       }
       if (!isCurrent()) return;
+      restart.current = null;
+      setStartPaused(paused);
       lastLoadedUrlRef.current = loadKey;
       firstLoadRef.current = false;
       setReadyLoadKey(loadKey);
@@ -235,9 +286,9 @@ export function useBridgeLoad(params: {
         setPendingSeekSec(startSec);
         return;
       }
-      if (!inRoomRef.current && !src.startPaused) {
+      if (!inRoomRef.current && !paused) {
         bridge.play({ reason: "load" }).catch(() => {});
-      } else if (src.startPaused) {
+      } else if (paused) {
         bridge.pause("start-paused");
       }
     })();
@@ -279,6 +330,7 @@ export function useBridgeLoad(params: {
     pendingSeekSec: readyLoadKey === sourceKey ? pendingSeekSec : null,
     clearPendingSeek,
     initialSeek,
+    startPaused,
     sourceKey,
     resumeReady:
       bridgeReady &&

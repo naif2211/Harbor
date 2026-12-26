@@ -22,8 +22,6 @@ const settingsFill: Record<string, string> = {
   "Harbor times out-of-sync subtitles to the audio for you, on any external subtitle. It works on the mpv player and leaves embedded tracks alone, since those are already in sync.":
     "Harborが、同期のずれた外部字幕を音声に合わせて調整します。mpvプレーヤーで動作し、すでに同期している埋め込み字幕トラックには影響しません。",
   "Auto-sync subtitles": "字幕を自動同期",
-  "When a subtitle runs early or late, Harbor measures the speech and corrects the timing on its own. Off by default.":
-    "字幕が早すぎたり遅すぎたりする場合、Harborが音声を測定してタイミングを自動補正します。初期設定ではオフです。",
   "Let structural tiers auto-apply": "構造ベースの補正を自動適用",
   "Identity matches from content hashing and the community database always apply on their own. Timing worked out from the audio only offers a fix until it has earned trust. Turn this on to let those audio-derived fixes apply automatically too.":
     "コンテンツハッシュとコミュニティデータベースで完全一致した補正は、常に自動適用されます。音声のみから算出したタイミングは、信頼性が確認されるまでは修正候補として提示されます。オンにすると、この音声ベースの補正も自動適用されます。",
@@ -196,7 +194,6 @@ const settingsFill: Record<string, string> = {
   "The languages above all obey your preferred subtitle language order, which lives in the Languages page.":
     "上記の言語にはすべて、「言語」ページで設定した字幕言語の優先順が適用されます。",
   "Open Languages": "「言語」を開く",
-  Quality: "画質",
   Maximum: "最大",
   "Resolution posters are decoded at. High is sized to your screen with headroom and looks identical to full res while using far less memory; Balanced saves the most; Maximum keeps original resolution.":
     "ポスターをデコードする解像度です。「高」は余裕を持たせて画面に合わせたサイズになり、フル解像度と同じ見た目でメモリ使用量を大幅に抑えます。「バランス」は最もメモリを節約し、「最大」は元の解像度を維持します。",
@@ -254,11 +251,8 @@ const settingsFill: Record<string, string> = {
   "Following addon order": "アドオン順",
   "Use addon order": "アドオン順を使用",
   "Not installed": "未インストール",
-  "Remove from list": "リストから削除",
   "Priority applies once you have two or more stream addons.":
     "ストリームアドオンが2つ以上ある場合に優先順位が適用されます。",
-  "{n} addons don't provide streams and aren't listed.":
-    "{n}件のアドオンはストリームを提供していないため、一覧に表示されません。",
   "Moved {name} to position {n} of {total}": "{name}を{total}件中{n}番目に移動しました",
   "Harbor ranking puts the best-scoring sources first. Addon order keeps each addon's results in the order it returned them, like the Stremio and Vidi apps. Stream priority below decides which addon leads, in both modes.":
     "Harborランキングでは、評価の高いソースが先に表示されます。アドオン順では、StremioやVidiと同様に、各アドオンの結果が返された順に保たれます。どちらのモードでも、先頭にするアドオンは下のストリーム優先順位で決まります。",
@@ -445,7 +439,6 @@ const settingsFill: Record<string, string> = {
   "Scan with your phone to sign in without typing on the remote.":
     "スマートフォンでスキャンすると、リモコンで入力せずにログインできます。",
   Screen: "画面",
-  "Set up Live TV": "ライブTVを設定",
   Setup: "設定",
   "Setup QR code": "設定用QRコード",
   "Signed in as {name}": "{name}としてログイン中",

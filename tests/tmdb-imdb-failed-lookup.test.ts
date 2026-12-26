@@ -76,7 +76,7 @@ for (const d of directions) {
     assert.equal(requests, 1, "cards on screen do not repeat a request that just failed");
 
     t.mock.timers.tick(60_000);
-    assert.equal(d.cached(app, d.id), undefined, "unknown again, so callers ask");
+    assert.equal(d.cached(app, d.id), null, "nothing on screen waits for it once more");
     answer = d.answer;
     assert.equal(await d.lookup(app, d.id), d.found);
     assert.equal(d.cached(app, d.id), d.found);

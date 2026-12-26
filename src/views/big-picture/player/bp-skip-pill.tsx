@@ -125,7 +125,8 @@ export function BpSkipPill({
     // the cheapest way to show them where, without raising the full chrome.
     shell?.peekChrome();
   };
-  const armed = (Boolean(mounted) || undoOnly) && !asUpNext && visible && (show || undoOnly);
+  const armed =
+    !shell?.panel && (Boolean(mounted) || undoOnly) && !asUpNext && visible && (show || undoOnly);
 
   useEffect(() => {
     if (!armed) return;
@@ -259,7 +260,7 @@ export function BpSkipPill({
               hidden shell during playback, so this cap is the only place the
               viewer is told which button fires the pill. */}
           <span className="hidden items-center justify-center rounded-[var(--bp-r-xs)] border border-current px-[clamp(7px,0.6vw,12px)] py-[2px] text-[clamp(10.5px,1.35vh,15px)] font-bold uppercase tracking-[0.12em] opacity-70 group-data-[bp-focus=true]:flex">
-            {pads.length > 0 ? "A" : "Enter"}
+            {pads.length > 0 ? "A" : t("Enter")}
           </span>
           {/* Flush to the button's bottom edge, inside its border and clipped by
               the rounded corners, so the line reads as part of the box. --bp-touch

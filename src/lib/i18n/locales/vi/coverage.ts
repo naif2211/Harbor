@@ -99,8 +99,6 @@ const coverage: Record<string, string> = {
   "Control who can see your friends, activity, and stats.":
     "Kiểm soát ai có thể xem bạn bè, hoạt động và số liệu thống kê của bạn.",
   "Could not upload image.": "Không thể tải ảnh lên.",
-  "Couldn't reach Letterboxd. Try refreshing.":
-    "Không thể kết nối với Letterboxd. Hãy thử làm mới.",
   Country: "Quốc gia",
   "Cover image": "Ảnh bìa",
   Created: "Đã tạo",
@@ -205,8 +203,6 @@ const coverage: Record<string, string> = {
   Muted: "Đã tắt tiếng",
   "My collections": "Bộ sưu tập của tôi",
   "Name this collection": "Đặt tên cho bộ sưu tập này",
-  Network: "Mạng",
-  Networks: "Các mạng",
   "New collection": "Bộ sưu tập mới",
   "New password": "Mật khẩu mới",
   "No downloadable episode files were found in this season package. Pick another package.":
@@ -402,7 +398,6 @@ const coverage: Record<string, string> = {
   "Verify ownership": "Xác minh quyền sở hữu",
   "Verify with Stremio": "Xác minh bằng Stremio",
   Verifying: "Đang xác minh",
-  "Verifying...": "Đang xác minh...",
   Videos: "Video",
   View: "Xem",
   "View collection page": "Xem trang bộ sưu tập",
@@ -426,7 +421,6 @@ const coverage: Record<string, string> = {
   "You can change your handle": "Bạn có thể đổi tên người dùng",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "Bạn sẽ không thể đổi lại trong 14 ngày và tên người dùng cũ có thể bị người khác sử dụng.",
-  "Your Letterboxd watchlist is empty.": "Danh sách xem Letterboxd của bạn đang trống.",
   "Your avatar, banner, and how the whole profile is styled.":
     "Ảnh đại diện, ảnh bìa và phong cách tổng thể của hồ sơ.",
   "Your name and the details shown at the top of your profile.":
@@ -680,18 +674,7 @@ const coverage: Record<string, string> = {
   "NYT Books API key": "Khóa API NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Chọn Harbor ưu tiên nguồn trực tiếp và debrid, torrent ngang hàng hay hiển thị cả hai.",
-  "Save to library": "Save to library",
   "In library": "In library",
-  "In your library": "In your library",
-  'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.':
-    'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.',
-  "Add to all trackers": "Add to all trackers",
-  "Remove from all trackers": "Remove from all trackers",
-  "Remove from all trackers?": "Remove from all trackers?",
-  "This removes the title from every connected tracker. Simkl completed or watching titles stay unchanged; AniList and MyAnimeList list progress may be removed.":
-    "This removes the title from every connected tracker. Simkl completed or watching titles stay unchanged; AniList and MyAnimeList list progress may be removed.",
-  "Updated: {providers}.": "Updated: {providers}.",
-  "No changes were made.": "No changes were made.",
   "Maps HDR sources to SDR. Works with embedded playback and SDR displays.":
     "Chuyển đổi nguồn HDR sang SDR. Hoạt động với trình phát nhúng và màn hình SDR.",
   "Uses mpv's native window and automatic Wayland color management (mpv 0.41 or newer recommended). Requires a compatible GPU driver, compositor and HDR-enabled display. X11 falls back to SDR. Restart playback to apply.":

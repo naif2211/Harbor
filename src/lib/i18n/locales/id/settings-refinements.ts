@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "Lihat di Harbor",
+  "View Episode on Harbor": "Lihat episode di Harbor",
+  "Answer three questions to turn off the adult content filter.":
+    "Jawab tiga pertanyaan untuk menonaktifkan filter konten dewasa.",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "Menyembunyikan konten dewasa dan mencegah pengaya serta plugin khusus dewasa berjalan. Aktif secara default.",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "Untuk memasang pengaya ini, nonaktifkan “Sembunyikan konten dewasa” di Pengaturan.",
   "Lock controls": "Kunci kontrol",
   "Change these in Settings.": "Ubah ini di Pengaturan.",
   "Hide shortcut in tooltip": "Sembunyikan pintasan di tooltip",
@@ -449,8 +457,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "Putar trailer di area unggulan setelah jeda singkat.",
   "Play preview": "Putar pratinjau",
-  "Playback and navigation preferences stay as they are.":
-    "Preferensi pemutaran dan navigasi tetap seperti semula.",
+  "settings.hotkeys.resetEffects":
+    "Pintasan akan kembali ke pengaturan bawaan. Pintasan yang disembunyikan akan muncul lagi di tooltip yang aktif.",
   "Playback buffering": "Buffer pemutaran",
   "Playback controls": "Kontrol pemutaran",
   "Please check the details you entered and try again.":
@@ -705,6 +713,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "Ukuran yang tidak diketahui tetap cocok. Kosongkan atau masukkan 0 untuk menerima semuanya.",
   "Unrecognized file.": "File tidak dikenali.",
+  "Translate missing text": "Terjemahkan teks yang belum ada",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "Jika TMDB tidak memiliki terjemahan, judul dan deskripsi diterjemahkan dengan mesin ke bahasa di atas. Harbor mengirim teks itu ke penyedia Pencarian AI Anda, atau ke Google Terjemahan jika tanpa kunci.",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "Teks yang belum diterjemahkan tetap dalam bahasa Inggris. Pilih bahasa, lalu pilih Terapkan dan muat ulang.",
   "Unwatched episodes": "Episode belum ditonton",
@@ -767,8 +778,8 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "Sesi Anda telah berakhir. Masuk lagi.",
   "Your sign-in, the services that track what you watch, and your relay.":
     "Akun Anda, layanan pencatat tontonan, dan relay Anda.",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "{n} pintasan khusus Anda akan kembali ke default.",
+  "settings.hotkeys.resetCounts":
+    "Pintasan khusus ({bindings}) · Petunjuk pintasan tersembunyi ({hints})",
   code: "kode",
   "each poster": "setiap poster",
   "on hover": "saat kursor diarahkan",
@@ -845,6 +856,12 @@ const settingsRefinements: Record<string, string> = {
     "Komputer ini sudah dipasangkan dengan Harbor ini dan dapat mengirim judul dengan Play on.",
   "No computer has paired with this Harbor yet.":
     "Belum ada komputer yang dipasangkan dengan Harbor ini.",
+  "Review theme script": "Tinjau skrip tema",
+  "{name} includes JavaScript.": "{name} menyertakan JavaScript.",
+  "Import with script off": "Impor dengan skrip nonaktif",
+  "Import and run script": "Impor dan jalankan skrip",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "Harbor memblokir skrip ini karena tema mengandung kode yang tidak aman.",
   "This theme's script is turned off": "Skrip tema ini dimatikan",
   "This theme's script is running": "Skrip tema ini sedang berjalan",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -897,8 +914,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "Buka halaman galat Harbor dengan galat contoh untuk melihat tampilannya.",
   "Jump through video 0-9": "Lompat dalam video 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Tekan 0-9 untuk melompat ke sepersepuluh video tersebut (0 adalah awal, 5 tengah). Untuk mengubahnya, tekan angka apa saja dengan pengubah yang diinginkan, atau Delete untuk mematikannya.",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "Tekan 0-9 untuk melompat ke sepersepuluh video tersebut (0 adalah awal, 5 tengah). Untuk mengubahnya, tekan angka apa saja dengan pengubah yang diinginkan.",
   "Write a chat message": "Tulis pesan obrolan",
   "Open the watch-party chat box (in a Together room).":
     "Buka kotak obrolan nonton bareng (di ruang Together).",
@@ -972,6 +989,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "Buka editor tata letak di atas video, tanpa meninggalkan pemutaran.",
   Example: "Contoh",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "Masuk ke akun Harbor Anda untuk menautkan Discord sekali saja di semua perangkat.",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "Izinkan Harbor di halaman Discord yang terbuka. Jika diminta kode, masukkan yang ini:",
+  "Discord didn't link. Try again.": "Discord tidak tertaut. Coba lagi.",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "Tautkan Discord sekali, dan fitur ini berfungsi di setiap perangkat yang masuk ke akun Harbor Anda. Server Harbor menyimpan izin itu secara terenkripsi sampai Anda memutus tautan.",
+  "Open Discord": "Buka Discord",
+  "Scan this with your phone, or open the address and enter the code.":
+    "Pindai ini dengan ponsel Anda, atau buka alamatnya dan masukkan kode.",
 };
 
 export default settingsRefinements;

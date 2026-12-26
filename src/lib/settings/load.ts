@@ -1,3 +1,5 @@
+import { storedAdultFilter } from "./adult-filter";
+import { usesAndroidMpv, isWindowsDesktop } from "@/lib/platform";
 import {
   DEFAULT_THEME,
   FONT_PAIRS,
@@ -50,7 +52,7 @@ import { SCREENSAVER_ROTATION_OPTIONS, type Settings } from "./types";
 import { adoptLegacyPlaylists, readPlaylists } from "@/lib/iptv/playlists-store";
 import { sanitizeDisplaySelection } from "@/lib/monitors";
 import { migratePublicRelayUrl } from "@/lib/together/relay-version";
-import { sanitizeTitleProfiles } from "@/lib/discord/title-profiles";
+import { discordLinkSite, sanitizeTitleProfiles } from "@/lib/discord/title-profiles";
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
@@ -147,6 +149,12 @@ function sanitizeCustomColors(c: unknown): CustomColors | null {
   return out;
 }
 
+function sanitizeLook(id: unknown): ThemeSettings["preset"] | null {
+  if (typeof id !== "string") return null;
+  const known = id === "custom" || id.startsWith("user:") || isKnownPreset(id);
+  return known ? (id as ThemeSettings["preset"]) : null;
+}
+
 export function sanitizeTheme(t: Partial<ThemeSettings> | undefined): ThemeSettings {
   if (!t) return DEFAULT_THEME;
   const isBuiltIn =
@@ -205,6 +213,7 @@ export function parseStoredSettings(raw: string | null): {
   }
   try {
     const parsed = JSON.parse(raw) as Partial<Settings> & {
+      showAdultAddons?: boolean;
       topbarGlassControls?: boolean;
       _subStyleV2?: boolean;
       _subAssForceV1?: boolean;
@@ -212,6 +221,9 @@ export function parseStoredSettings(raw: string | null): {
       _mpvEmbedV2?: boolean;
       _mpvEmbedV3?: boolean;
       _mpvEmbedV4?: boolean;
+      playerHdrStage?: string;
+      playerHdrAuto?: boolean;
+      playerHdrOpaqueWindow?: boolean;
       _mpvBufferSizeV1?: boolean;
       _anime4kIndicatorOffV1?: boolean;
       _pickerLayoutStremio?: boolean;
@@ -297,6 +309,11 @@ export function parseStoredSettings(raw: string | null): {
     if (typeof parsed.contentAdvisoryShowIgnore !== "boolean") {
       parsed.contentAdvisoryShowIgnore = true;
     }
+    if (!parsed._autoSyncOnV1) {
+      parsed.subtitleAutoSync = true;
+      parsed.autoSyncApplyStructural = true;
+      parsed._autoSyncOnV1 = true;
+    }
     if (!parsed._anilistSyncOnV1) {
       parsed.anilistAutoSync = true;
       parsed._anilistSyncOnV1 = true;
@@ -352,6 +369,23 @@ export function parseStoredSettings(raw: string | null): {
       parsed.playerMpvEmbed = true;
       parsed._mpvEmbedV4 = true;
     }
+    if (isWindowsDesktop()) {
+      // The old factory profile stored SDR with stage "auto". Explicitly
+      // selecting Tonemap to SDR stored "off" and should keep forcing SDR.
+      if (parsed.playerHdrStage === "auto" && parsed.playerHdrAuto === false) {
+        parsed.playerHdrToSdr = false;
+      }
+      if (parsed.playerHdrOpaqueWindow === true) parsed.playerMpvEmbed = false;
+    }
+    // Phone builds used to inherit a fixed SDR value with no user control.
+    if (usesAndroidMpv() && !parsed._phoneHdrV1) {
+      parsed.playerHdrToSdr = false;
+      parsed._phoneHdrV1 = true;
+    }
+    delete parsed.playerHdrStage;
+    delete parsed.playerHdrAuto;
+    delete parsed.playerHdrOpaqueWindow;
+    if (typeof parsed.playerHdrToSdr !== "boolean") parsed.playerHdrToSdr = DEFAULT.playerHdrToSdr;
     if (!parsed._mpvBufferSizeV1) {
       if (parsed.mpvBufferBoost) parsed.mpvBufferSize = "large";
       parsed._mpvBufferSizeV1 = true;
@@ -362,6 +396,13 @@ export function parseStoredSettings(raw: string | null): {
     if (parsed._lineFreeOptInV1 !== true) {
       parsed.playerD3d11Flip = false;
       parsed._lineFreeOptInV1 = true;
+    }
+    if (parsed._networkSwitchesV1 !== true) {
+      // Either flag used to turn on both the web app and remote access.
+      const served = !!(parsed.serveWebUi || parsed.remoteControlEnabled);
+      parsed.serveWebUi = served;
+      parsed.remoteControlEnabled = served;
+      parsed._networkSwitchesV1 = true;
     }
     if (!parsed._anime4kIndicatorOffV1) {
       parsed.playerAnime4kIndicator = false;
@@ -420,6 +461,8 @@ export function parseStoredSettings(raw: string | null): {
     if (!parsed._navThemeRepairV1) {
       parsed._navThemeRepairV1 = true;
     }
+    const hideAdult = storedAdultFilter(parsed);
+    delete parsed.showAdultAddons;
     if (!parsed._navHideMigrateV1) {
       const legacy = (parsed.hideContent ?? {}) as Record<string, unknown>;
       const carry: string[] = [];
@@ -478,6 +521,9 @@ export function parseStoredSettings(raw: string | null): {
       _hoverPreviewOnByDefault: true,
       showPosterFriendRatings: parsed.showPosterFriendRatings !== false,
       searchTmdbTopMatch: parsed.searchTmdbTopMatch !== false,
+      phoneNavOrder: Array.isArray(parsed.phoneNavOrder)
+        ? parsed.phoneNavOrder.filter((id) => typeof id === "string")
+        : [],
       metadataAddonOrder: Array.isArray(parsed.metadataAddonOrder)
         ? [
             ...new Set(
@@ -511,6 +557,10 @@ export function parseStoredSettings(raw: string | null): {
       ),
       ...posterCards,
       animePreferImdbStreams: parsed.animePreferImdbStreams !== false,
+      harborMenuPinned: parsed.harborMenuPinned === true,
+      harborMenuKnown: parsed.harborMenuKnown === true,
+      newLookAnswered: parsed.newLookAnswered === true,
+      lookBeforeTrying: sanitizeLook(parsed.lookBeforeTrying),
       showQuickGameLibrary: parsed.showQuickGameLibrary === true,
       topbarAppearance: sanitizeTopbarAppearance(
         parsed.topbarAppearance,
@@ -587,10 +637,7 @@ export function parseStoredSettings(raw: string | null): {
       },
       cwClearProviderProgress: parsed.cwClearProviderProgress === true,
       discordShowWebsiteButton: parsed.discordShowWebsiteButton !== false,
-      discordLinkSite:
-        parsed.discordLinkSite === "simkl" || parsed.discordLinkSite === "tmdb"
-          ? parsed.discordLinkSite
-          : "imdb",
+      discordLinkSite: discordLinkSite(parsed.discordLinkSite).value,
       discordShowLinkButton: parsed.discordShowLinkButton !== false,
       discordShowEpisodeLinkButton: parsed.discordShowEpisodeLinkButton !== false,
       discordShowDescription: parsed.discordShowDescription === true,
@@ -606,6 +653,8 @@ export function parseStoredSettings(raw: string | null): {
       hideContent: {
         ...DEFAULT.hideContent,
         ...parsed.hideContent,
+        adult: hideAdult,
+        unifiedAdult: true,
       },
       homeRows: {
         ...DEFAULT.homeRows,
@@ -619,9 +668,10 @@ export function parseStoredSettings(raw: string | null): {
         ...DEFAULT.animeRows,
         ...parsed.animeRows,
       },
+      // Rebuilt field by field so the Stremboxd address earlier versions made is dropped.
       letterboxd: {
-        ...DEFAULT.letterboxd,
-        ...parsed.letterboxd,
+        enabled: parsed.letterboxd?.enabled === true,
+        username: typeof parsed.letterboxd?.username === "string" ? parsed.letterboxd.username : "",
       },
       preferredSubLangs: (Array.isArray(parsed.preferredSubLangs)
         ? parsed.preferredSubLangs.filter((l): l is string => typeof l === "string")

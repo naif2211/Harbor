@@ -25,6 +25,7 @@ import {
   withTrackNext,
 } from "../src/lib/music/queue-insert";
 import { adoptRequestedIdentity } from "../src/lib/music/queue-source";
+import { oneLibrary } from "./helpers/one-library.ts";
 
 const track = (artist: string, n: number): MusicTrack => ({
   id: `deezer:track:${artist}-${n}`,
@@ -254,6 +255,7 @@ test("playlist-only taste discovers other recordings from those artists and thei
 function contextFixture(disk = new Map<string, unknown>(), readGate?: Promise<void>) {
   const react = { useSyncExternalStore: (_: unknown, snapshot: () => unknown) => snapshot() };
   const contexts = load<typeof import("../src/lib/music/recent-context")>("recent-context", {
+    "./whose-library": oneLibrary(async () => {}),
     react,
     "./navigation": { requestMusicExplore: () => {} },
     "./local-store": {
@@ -718,6 +720,8 @@ function playerEntries() {
     queueTrackKey,
     filterBlockedTracks: (tracks: MusicTrack[]) => tracks,
     publish: (patch: unknown) => Object.assign(state, patch),
+    library: null,
+    ...oneLibrary(async () => {}),
     invoke: async () => {},
     insertIntoQueue,
     markManuallyQueued,

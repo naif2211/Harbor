@@ -1,10 +1,27 @@
+import discoverWords from "./hi/discover-words";
+import playerWords from "./hi/player-words";
+import pickerWords from "./hi/picker-words";
+import sourceFailure from "./hi/source-failure";
+import interfaceFill from "./hi/interface-fill";
+import interfaceFill2 from "./hi/interface-fill-2";
+import accountSync from "./hi/account-sync";
+import letterboxd from "./hi/letterboxd";
+import profilePrivacy from "./hi/profile-privacy";
 import readerTools from "./hi/reader-tools";
 import seekSteps from "./hi/seek-steps";
+import searchShortcuts from "./hi/search-shortcuts";
+import torboxLibrary from "./hi/torbox-library";
+import noSources from "./hi/no-sources";
+import libraryDetails from "./hi/library-details";
 import episodeHeatmap from "./hi/episode-heatmap";
 import screensaver from "./hi/screensaver";
 import reviews from "./hi/reviews";
+import personWords from "./hi/person-words";
+import simklRemoval from "./hi/simkl-removal";
+import listRemoval from "./hi/list-removal";
 import playOrders from "./hi/play-orders";
 import pickerModern from "./hi/picker-modern";
+import androidConnect from "./hi/android-connect";
 import hdrAuto from "./hi/hdr-auto";
 import gameRomLibrary from "./hi/game-rom-library";
 import gameNotes from "./hi/game-notes";
@@ -169,6 +186,10 @@ const hi: Record<string, string> = {
     "प्लेबैक शुरू होने पर उम्र की रेटिंग और कॉन्टेंट की जानकारी।",
   ...gameCommunity,
   ...episodeHeatmap,
+  ...searchShortcuts,
+  ...torboxLibrary,
+  ...noSources,
+  ...libraryDetails,
   ...screensaver,
   ...torrentDialog,
   "nav.games": "गेम",
@@ -184,7 +205,6 @@ const hi: Record<string, string> = {
   Translations: "अनुवाद",
   "Translating…": "अनुवाद हो रहा है…",
   "Showing {lang}": "{lang} दिखाया जा रहा है",
-  "Show all": "सभी दिखाएँ",
   "games.download.speed.title": "डाउनलोड की गति",
   "games.download.speed.note":
     "इस प्रोफ़ाइल के सीधे डाउनलोड और टोरेंट के बीच साझा सीमा। किसी टोरेंट की अपनी सीमा इससे कम हो सकती है।",
@@ -426,7 +446,11 @@ const hi: Record<string, string> = {
   ...playOrders,
   ...pickerModern,
   ...hdrAuto,
+  ...androidConnect,
   ...reviews,
+  ...personWords,
+  ...simklRemoval,
+  ...listRemoval,
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
@@ -485,9 +509,22 @@ const hi: Record<string, string> = {
     "Refract वॉचलिस्ट में बदलाव की पुष्टि नहीं कर सका। फिर कोशिश करें।",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...themeHarbor,
+  ...discoverWords,
+  ...playerWords,
+  ...pickerWords,
+  ...awardWords,
+  ...sourceFailure,
+  ...profilePrivacy,
+  ...letterboxd,
+  ...accountSync,
+  ...interfaceFill,
+  ...interfaceFill2,
 };
 
 export default hi;
 import videoCast from "./hi/video-cast";
 import castStudio from "./hi/cast-studio";
 import externalAudio from "./hi/external-audio";
+import themeHarbor from "./hi/theme-harbor";
+import awardWords from "./hi/award-words";

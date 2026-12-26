@@ -164,6 +164,8 @@ function harness() {
     "./manual-watched": {},
     "./movie-watched": {},
     "./watched-flag": {},
+    "./cache": {},
+    "./active-profile-id": {},
     "./episode-progress": {},
     "./series-episodes": {
       fetchEpisodeList: async () => autoAnimeProjection.map((episode) => ({ ...episode })),
@@ -535,6 +537,7 @@ test("strict anime entry readers reject missing content and accept verified abse
         if (name === "./session")
           return { getSession: () => null, subscribeSession: () => () => {} };
         if (name === "@/lib/active-profile-id") return { activeProfileId: () => "test" };
+        if (name === "@/lib/in-turn") return { takingTurns: () => (job: () => unknown) => job() };
         if (name === "@/lib/safe-fetch")
           return {
             safeFetch: async () => {

@@ -2,22 +2,36 @@ import { useEffect, useState } from "react";
 import { lruSet } from "../../cache";
 import { get } from "./tmdb-client";
 
-const FAILED_LOOKUP_MS = 60_000;
-
 const IMDB_CACHE_MAX = 3000;
 const IMDB_CACHE_KEY = "harbor.tmdb.imdb.v1";
 const imdbCache = new Map<string, string | null>();
-const imdbFailedUntil = new Map<string, number>();
 const inflightImdb = new Map<string, Promise<string | null>>();
 const imdbSubs = new Map<string, Set<() => void>>();
 let imdbLoaded = false;
 let imdbSaveTimer: number | null = null;
 
-// A failed request counts as "no id" only for a while, so posters stop waiting but the title is asked again.
-function failedRecently(failures: Map<string, number>, id: string): boolean {
-  return (failures.get(id) ?? 0) > Date.now();
+const RETRY_MS = 60_000;
+/** Ids TMDB gave no answer about. They count as "none", so that nothing on screen waits for them. */
+const unanswered = new Map<string, { key: string; retryAt: number }>();
+
+function known(ids: Map<string, string | null>, id: string): string | null | undefined {
+  const value = ids.get(id);
+  return value === undefined && unanswered.has(id) ? null : value;
 }
 
+/** Whether TMDB just failed to answer about this id. Another key may well get the answer. */
+function failedLately(id: string, key: string): boolean {
+  const miss = unanswered.get(id);
+  return miss?.key === key && miss.retryAt > Date.now();
+}
+
+function noAnswer(id: string, key: string, notify: (id: string) => void): null {
+  lruSet(unanswered, id, { key, retryAt: Date.now() + RETRY_MS }, IMDB_CACHE_MAX);
+  notify(id);
+  return null;
+}
+
+/** Only real ids: "none" is asked for again after a restart, as TMDB may have the id by now. */
 function saveIds(key: string, cache: Map<string, string | null>) {
   localStorage.setItem(key, JSON.stringify(Object.fromEntries([...cache].filter(([, id]) => id))));
 }
@@ -29,7 +43,7 @@ function loadImdbCache() {
     const raw = localStorage.getItem(IMDB_CACHE_KEY);
     if (raw) {
       const obj = JSON.parse(raw) as Record<string, string | null>;
-      // A saved null may be a failed request, so only real ids are trusted across starts.
+      // Older versions saved a "none" as well, also for a failed request.
       for (const [k, v] of Object.entries(obj)) if (v) imdbCache.set(k, v);
     }
   } catch {
@@ -57,8 +71,14 @@ export function tmdbImdbCached(metaId?: string): string | null | undefined {
   if (metaId.startsWith("tt")) return metaId;
   if (!metaId.startsWith("tmdb:")) return undefined;
   loadImdbCache();
-  if (imdbCache.has(metaId)) return imdbCache.get(metaId) ?? null;
-  return failedRecently(imdbFailedUntil, metaId) ? null : undefined;
+  return known(imdbCache, metaId);
+}
+
+const TMDB_TITLE = /^tmdb:(movie|tv):(\d+)$/;
+
+/** Whether TMDB has yet to say which IMDb id this title has. */
+export function tmdbImdbPending(key: string, metaId: string): boolean {
+  return !!key && TMDB_TITLE.test(metaId) && tmdbImdbCached(metaId) === undefined;
 }
 
 export function subscribeTmdbImdb(metaId: string, fn: () => void): () => void {
@@ -89,21 +109,17 @@ export function useTmdbImdbId(metaId?: string): string | null | undefined {
 export async function tmdbImdbId(key: string, metaId: string): Promise<string | null> {
   if (metaId.startsWith("tt")) return metaId;
   if (!key) return null;
-  const match = metaId.match(/^tmdb:(movie|tv):(\d+)$/);
+  const match = metaId.match(TMDB_TITLE);
   if (!match) return null;
   const [, kind, id] = match;
   loadImdbCache();
-  if (imdbCache.has(metaId)) return imdbCache.get(metaId) ?? null;
-  if (failedRecently(imdbFailedUntil, metaId)) return null;
+  const cached = imdbCache.get(metaId);
+  if (cached !== undefined || failedLately(metaId, key)) return cached ?? null;
   if (inflightImdb.has(metaId)) return inflightImdb.get(metaId)!;
   const p = (async () => {
     const data = await get<{ imdb_id?: string | null }>(key, `${kind}/${id}/external_ids`);
-    if (!data) {
-      lruSet(imdbFailedUntil, metaId, Date.now() + FAILED_LOOKUP_MS, IMDB_CACHE_MAX);
-      notifyImdb(metaId);
-      return null;
-    }
-    const imdb = data.imdb_id && data.imdb_id.startsWith("tt") ? data.imdb_id : null;
+    if (!data) return noAnswer(metaId, key, notifyImdb);
+    const imdb = data.imdb_id?.startsWith("tt") ? data.imdb_id : null;
     lruSet(imdbCache, metaId, imdb, IMDB_CACHE_MAX);
     persistImdbSoon();
     notifyImdb(metaId);
@@ -116,7 +132,6 @@ export async function tmdbImdbId(key: string, metaId: string): Promise<string | 
 const TMDB_CACHE_MAX = 3000;
 const TMDB_CACHE_KEY = "harbor.imdb.tmdb.v1";
 const tmdbCache = new Map<string, string | null>();
-const tmdbFailedUntil = new Map<string, number>();
 const inflightTmdb = new Map<string, Promise<string | null>>();
 const tmdbSubs = new Map<string, Set<() => void>>();
 let tmdbLoaded = false;
@@ -170,8 +185,7 @@ export function rememberTmdbImdbPair(tmdbId: string, imdbId: string): void {
 export function tmdbFromImdbCached(imdbId?: string): string | null | undefined {
   if (!imdbId || !imdbId.startsWith("tt")) return undefined;
   loadTmdbCache();
-  if (tmdbCache.has(imdbId)) return tmdbCache.get(imdbId) ?? null;
-  return failedRecently(tmdbFailedUntil, imdbId) ? null : undefined;
+  return known(tmdbCache, imdbId);
 }
 
 export function subscribeImdbTmdb(imdbId: string, fn: () => void): () => void {
@@ -206,19 +220,15 @@ export async function tmdbIdFromImdb(
 ): Promise<string | null> {
   if (!imdbId.startsWith("tt") || !key) return null;
   loadTmdbCache();
-  if (tmdbCache.has(imdbId)) return tmdbCache.get(imdbId) ?? null;
-  if (failedRecently(tmdbFailedUntil, imdbId)) return null;
+  const cached = tmdbCache.get(imdbId);
+  if (cached !== undefined || failedLately(imdbId, key)) return cached ?? null;
   if (inflightTmdb.has(imdbId)) return inflightTmdb.get(imdbId)!;
   const p = (async () => {
     const data = await get<{
       movie_results?: { id: number }[];
       tv_results?: { id: number }[];
     }>(key, `find/${imdbId}`, { external_source: "imdb_id" });
-    if (!data) {
-      lruSet(tmdbFailedUntil, imdbId, Date.now() + FAILED_LOOKUP_MS, TMDB_CACHE_MAX);
-      notifyTmdb(imdbId);
-      return null;
-    }
+    if (!data) return noAnswer(imdbId, key, notifyTmdb);
     const movie = data.movie_results?.[0]?.id;
     const tv = data.tv_results?.[0]?.id;
     let resolved: string | null = null;

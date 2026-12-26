@@ -91,6 +91,10 @@ async function fixture({
     react: React,
     "react/jsx-runtime": jsxRuntime,
     "lucide-react": lucide,
+    "@/lib/platform": { usesAndroidMpv: () => false },
+    "@tauri-apps/api/core": {
+      invoke: () => assert.fail("Desktop should not launch Android playback"),
+    },
     "@/lib/context-menu": menu,
     "@/lib/context-quick-actions": quickActions,
     "@/lib/context-actions": actions,
@@ -140,7 +144,7 @@ async function fixture({
       useQueue: () => [],
     },
     "@/lib/queue-resolve-episode": { resolveQueueEpisode: async () => null },
-    "@/hooks/use-queue-surface": { useQueueSurface: () => false },
+    "@/hooks/use-queue-surface": { useQueueSurface: () => false, useCanQueueHere: () => false },
     "@/lib/membership-operations": {
       captureMembershipProfile: () => ({ activeId: "same-profile" }),
       isMembershipProfileCurrent: () => true,

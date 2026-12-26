@@ -100,8 +100,6 @@ const coverage: Record<string, string> = {
   "Control who can see your friends, activity, and stats.":
     "Controla quién puede ver tus amigos, actividad y estadísticas.",
   "Could not upload image.": "No se pudo subir la imagen.",
-  "Couldn't reach Letterboxd. Try refreshing.":
-    "No se pudo acceder a Letterboxd. Intenta actualizar.",
   Country: "País",
   "Cover image": "Imagen de portada",
   Created: "Creado",
@@ -206,7 +204,6 @@ const coverage: Record<string, string> = {
   Muted: "Silenciado",
   "My collections": "Mis colecciones",
   "Name this collection": "Nombra esta colección",
-  Network: "Red",
   Networks: "Cadenas",
   "New collection": "Nueva colección",
   "New password": "Nueva contraseña",
@@ -407,7 +404,6 @@ const coverage: Record<string, string> = {
   "Verify ownership": "Verificar propiedad",
   "Verify with Stremio": "Verificar con Stremio",
   Verifying: "Verificando",
-  "Verifying...": "Verificando...",
   Videos: "Videos",
   View: "Ver",
   "View collection page": "Ver página de la colección",
@@ -431,7 +427,6 @@ const coverage: Record<string, string> = {
   "You can change your handle": "Puedes cambiar tu alias",
   "You will not be able to change it again for 14 days, and your old handle may be taken by someone else.":
     "No podrás volver a cambiarlo durante 14 días, y otra persona podría quedarse con tu identificador anterior.",
-  "Your Letterboxd watchlist is empty.": "Tu lista de seguimiento de Letterboxd está vacía.",
   "Your avatar, banner, and how the whole profile is styled.":
     "Tu avatar, banner y el estilo de todo tu perfil.",
   "Your name and the details shown at the top of your profile.":
@@ -936,18 +931,7 @@ const coverage: Record<string, string> = {
   "NYT Books API key": "Clave de API de NYT Books",
   "Choose whether Harbor prefers direct and debrid sources, peer-to-peer torrents, or shows both.":
     "Elige si Harbor prefiere fuentes directas y debrid, torrents entre pares o muestra ambas.",
-  "Save to library": "Save to library",
   "In library": "In library",
-  "In your library": "In your library",
-  'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.':
-    'Right-click any title in Harbor or hit "Save to library" on its detail page to add it here.',
-  "Add to all trackers": "Add to all trackers",
-  "Remove from all trackers": "Remove from all trackers",
-  "Remove from all trackers?": "Remove from all trackers?",
-  "This removes the title from every connected tracker. Simkl completed or watching titles stay unchanged; AniList and MyAnimeList list progress may be removed.":
-    "This removes the title from every connected tracker. Simkl completed or watching titles stay unchanged; AniList and MyAnimeList list progress may be removed.",
-  "Updated: {providers}.": "Updated: {providers}.",
-  "No changes were made.": "No changes were made.",
   "Maps HDR sources to SDR. Works with embedded playback and SDR displays.":
     "Convierte las fuentes HDR a SDR. Funciona con la reproducción integrada y las pantallas SDR.",
   "Uses mpv's native window and automatic Wayland color management (mpv 0.41 or newer recommended). Requires a compatible GPU driver, compositor and HDR-enabled display. X11 falls back to SDR. Restart playback to apply.":

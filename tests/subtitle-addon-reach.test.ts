@@ -121,7 +121,15 @@ const options = {
 
 function tracks(label: string) {
   return Response.json({
-    subtitles: [{ id: label, url: `https://cdn.example.test/${label}.srt`, lang: "ara", label }],
+    subtitles: [
+      {
+        id: label,
+        url: `https://cdn.example.test/${label}.srt`,
+        lang: "ara",
+        label,
+        encoding: "windows-1256",
+      },
+    ],
   });
 }
 
@@ -158,6 +166,7 @@ test("a slow addon can return file-specific tracks after fallback starts while o
   assert.deepEqual(partial, [1, 2]);
   const rows = await search;
   assert.equal(rows.find((row) => row.label === "hinted")?.lang, "ar");
+  assert.equal(rows.find((row) => row.label === "hinted")?.encoding, "windows-1256");
 });
 
 test("an empty fallback cannot discard an in-flight filename match", async (t) => {
@@ -617,7 +626,10 @@ test("the configured languages reach the separate subtitle popup", () => {
 test("subtitle popup fills compact players while staying above the controls", () => {
   assert.match(subtitleMenu, /fixed end-14 bottom-\[150px\]/);
   assert.match(subtitleModal, /mb-\[84px\] me-\[56px\]/);
-  assert.match(subtitleMenu, /<ResizableSubtitlePanel className="fixed end-14/);
+  assert.match(
+    subtitleMenu,
+    /<ResizableSubtitlePanel className="player-subtitle-panel fixed end-14/,
+  );
   assert.match(
     subtitlePanelSize,
     /DEFAULT_SUBTITLE_PANEL_SIZE[^=]*= \{ width: 560, height: 460 \}/,

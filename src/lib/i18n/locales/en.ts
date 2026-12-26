@@ -1,5 +1,19 @@
+import discoverWords from "./en/discover-words";
+import playerWords from "./en/player-words";
+import pickerWords from "./en/picker-words";
+import sourceFailure from "./en/source-failure";
+import plurals from "./en/plurals";
+import accountSync from "./en/account-sync";
+import letterboxd from "./en/letterboxd";
+import profilePrivacy from "./en/profile-privacy";
+import androidConnect from "./en/android-connect";
+import hdrAuto from "./en/hdr-auto";
 import readerTools from "./en/reader-tools";
 import ebookPdf from "./en/ebook-pdf";
+import searchShortcuts from "./en/search-shortcuts";
+import torboxLibrary from "./en/torbox-library";
+import noSources from "./en/no-sources";
+import libraryDetails from "./en/library-details";
 import playOrders from "./en/play-orders";
 import gameRomLibrary from "./en/game-rom-library";
 import gameNotes from "./en/game-notes";
@@ -88,6 +102,9 @@ import personCraft from "./en/person-craft";
 import country from "./en/country";
 import adaptation from "./en/adaptation";
 import production from "./en/production";
+import personWords from "./en/person-words";
+import simklRemoval from "./en/simkl-removal";
+import listRemoval from "./en/list-removal";
 import criticism from "./en/criticism";
 import soundtrack from "./en/soundtrack";
 
@@ -151,6 +168,10 @@ const en: Record<string, string> = {
   "collections.feed.more": "Load more collections",
   "collections.feed.error": "Couldn't load collections. Try again.",
   ...gamePokemon,
+  ...searchShortcuts,
+  ...torboxLibrary,
+  ...noSources,
+  ...libraryDetails,
   ...torrentDialog,
   ...gameAudience,
   ...gameUnifiedLibrary,
@@ -360,8 +381,6 @@ const en: Record<string, string> = {
     "Blurs the hero image and stills on the episode detail page until you click reveal.",
 
   Likes: "Likes",
-  Newest: "Newest",
-  Oldest: "Oldest",
   "Contains spoiler": "Contains spoiler",
   "Write a comment...": "Write a comment...",
   "Comments may take a moment to appear on Trakt": "Comments may take a moment to appear on Trakt",
@@ -434,8 +453,6 @@ const en: Record<string, string> = {
   Producers: "Producers",
   Writers: "Writers",
   Actor: "Actor",
-  Director: "Director",
-  Producer: "Producer",
   Writer: "Writer",
   Department: "Department",
   Country: "Country",
@@ -519,6 +536,9 @@ const en: Record<string, string> = {
   ...filmRegistry,
   ...adaptation,
   ...production,
+  ...personWords,
+  ...simklRemoval,
+  ...listRemoval,
   ...criticism,
   ...soundtrack,
   ...country,
@@ -565,7 +585,21 @@ const en: Record<string, string> = {
   ...playOrders,
   ...ebookPdf,
   ...readerTools,
+  ...themeHarbor,
+  ...discoverWords,
+  ...playerWords,
+  ...pickerWords,
+  ...awardWords,
+  ...sourceFailure,
+  ...profilePrivacy,
+  ...letterboxd,
+  ...hdrAuto,
+  ...androidConnect,
+  ...accountSync,
+  ...plurals,
 };
 
 export default en;
 import videoCast from "./en/video-cast";
+import themeHarbor from "./en/theme-harbor";
+import awardWords from "./en/award-words";

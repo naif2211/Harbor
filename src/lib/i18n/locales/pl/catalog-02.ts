@@ -62,7 +62,6 @@ const catalog02: Record<string, string> = {
     "Wyszukiwane są tu również napisy ze wszystkich zainstalowanych dodatków Stremio.",
   "Any badges.json link works: a raw gist, Pastebin, or repo file. Broken JSON gets auto-repaired.":
     "Działa każdy link do badges.json: bezpośredni gist, Pastebin lub plik w repozytorium. Uszkodzony JSON jest automatycznie naprawiany.",
-  "Any country": "Dowolny kraj",
   "Any genre": "Dowolny gatunek",
   "Any language": "Dowolny język",
   "Any model id from console.groq.com/docs/models works here.":
@@ -148,7 +147,6 @@ const catalog02: Record<string, string> = {
   "Asks first: carry on, or start over.": "Najpierw pyta: kontynuować czy zacząć od początku.",
   Aspect: "Proporcje obrazu",
   "Aspect ratio": "Proporcje obrazu",
-  Assists: "Asysty",
   "At Bats": "Podejścia do odbicia",
   "At least 6 characters.": "Co najmniej 6 znaków.",
   "At least 8 characters": "Co najmniej 8 znaków",
@@ -235,7 +233,6 @@ const catalog02: Record<string, string> = {
   "Average /5": "Średnia /5",
   "Average Letterboxd rating out of 5.": "Średnia ocena Letterboxd w skali do 5.",
   "Average time": "Średni czas",
-  "Avg ★ {rating}": "Śr. ★ {rating}",
   Award: "Nagroda",
   "Award Icons": "Ikony nagród",
   "Award Nominee": "Nominowany do nagrody",
@@ -261,7 +258,6 @@ const catalog02: Record<string, string> = {
   "BG Art": "Grafika tła",
   BIFA: "BIFA",
   BL: "BL",
-  Back: "Wstecz",
   "Back 10s": "Wstecz o 10 s",
   "Back 30 seconds": "Cofnij o 30 sekund",
   "Back on TMDB, click your avatar in the top right and choose Settings from the menu.":
@@ -498,8 +494,6 @@ const catalog02: Record<string, string> = {
   "Bring the Tissues": "Przygotuj chusteczki",
   "Bring trusted source packages aboard through Harbor’s isolated extension worker.":
     "Dodawaj zaufane pakiety źródeł za pośrednictwem izolowanego procesu roboczego rozszerzeń Harbor.",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "Przenieś listę do obejrzenia, dziennik, polubione filmy i listy z Letterboxd do Harbor za pośrednictwem mostu Stremboxd.",
   "Bring your lists with you": "Zabierz swoje listy ze sobą",
   "Bring your own": "Dodaj własne",
   "Bring your own avatars into the library.": "Dodaj własne awatary do biblioteki.",
@@ -682,7 +676,6 @@ const catalog02: Record<string, string> = {
   Catalog: "Katalog",
   Catalogs: "Katalogi",
   "Catalogs & metadata": "Katalogi i metadane",
-  "Catalogs to show": "Katalogi do wyświetlenia",
   "Catch stremio:// install links inside Harbor": "Obsługuj łącza instalacyjne stremio:// w Harbor",
   Categories: "Kategorie",
   Cause: "Przyczyna",

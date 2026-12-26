@@ -1,12 +1,13 @@
 import { setScreensaverActive } from "@/lib/screensaver/state";
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Meta } from "@/lib/cinemeta";
-import { useBigPicture } from "@/lib/big-picture";
+import { useBigPictureActive } from "@/lib/big-picture";
 import { useSettings } from "@/lib/settings";
 import { useView } from "@/lib/view";
 import { usePlaybackStatus } from "@/lib/player/playback-clock";
 import { useIdleScreensaver } from "@/lib/screensaver/use-idle-screensaver";
 import { activeScreensaverMedia, onScreensaverPreview } from "@/lib/screensaver/media";
+import { pushBpBack } from "@/views/big-picture/bp-back";
 import type { AmbientItem } from "./ambient-overlay";
 
 const CatBoatOverlay = lazy(() =>
@@ -47,7 +48,7 @@ function toItems(metas: Meta[]): AmbientItem[] {
 export function ScreensaverRoot() {
   const { settings } = useSettings();
   const { player, picker, topKind } = useView();
-  const { active: bigPicture } = useBigPicture();
+  const bigPicture = useBigPictureActive();
   const playerStatus = usePlaybackStatus();
   const enabled = settings.screensaver;
   const catBoat = settings.screensaverStyle === "catBoat";
@@ -80,13 +81,23 @@ export function ScreensaverRoot() {
   useEffect(() => {
     if (!preview) return;
     const armedAt = performance.now() + 700;
-    const stop = () => {
+    const stop = (event: Event) => {
+      // The key that ends the preview must not also act on the page behind it.
+      if (event.type === "keydown") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
       if (performance.now() < armedAt) return;
       setPreview(false);
     };
+    const removeBack = pushBpBack(() => {
+      setPreview(false);
+      return true;
+    });
     const events = ["pointerdown", "keydown", "wheel"] as const;
     for (const ev of events) window.addEventListener(ev, stop, true);
     return () => {
+      removeBack();
       for (const ev of events) window.removeEventListener(ev, stop, true);
     };
   }, [preview]);

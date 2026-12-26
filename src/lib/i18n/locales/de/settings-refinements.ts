@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "Auf Harbor ansehen",
+  "View Episode on Harbor": "Folge auf Harbor ansehen",
+  "Answer three questions to turn off the adult content filter.":
+    "Beantworte drei Fragen, um den Filter für Erwachseneninhalte auszuschalten.",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "Blendet Inhalte für Erwachsene aus und verhindert, dass Add-ons und Plugins für Erwachsene ausgeführt werden. Standardmäßig aktiviert.",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "Deaktiviere in den Einstellungen „Inhalte für Erwachsene ausblenden“, um dieses Add-on zu installieren.",
   "Lock controls": "Steuerung sperren",
   "Change these in Settings.": "Du kannst das in den Einstellungen ändern.",
   "Hide shortcut in tooltip": "Tastenkürzel im Tooltip ausblenden",
@@ -456,8 +464,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "Spiele nach einer kurzen Pause einen Trailer im hervorgehobenen Bereich ab.",
   "Play preview": "Vorschau abspielen",
-  "Playback and navigation preferences stay as they are.":
-    "Wiedergabe- und Navigationseinstellungen bleiben unverändert.",
+  "settings.hotkeys.resetEffects":
+    "Die Tastenkürzel werden auf die Standardbelegung zurückgesetzt. Ausgeblendete Tastenkürzel werden in aktivierten Tooltips wieder angezeigt.",
   "Playback buffering": "Wiedergabepuffer",
   "Playback controls": "Wiedergabesteuerung",
   "Please check the details you entered and try again.":
@@ -718,6 +726,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "Unbekannte Größen werden ebenfalls berücksichtigt. Für beliebige Größen leer lassen oder 0 eingeben.",
   "Unrecognized file.": "Datei nicht erkannt.",
+  "Translate missing text": "Fehlende Texte übersetzen",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "Wenn TMDB keine Übersetzung hat, werden Titel und Beschreibungen maschinell in die oben gewählte Sprache übersetzt. Harbor sendet diesen Text an deinen KI-Suchanbieter oder ohne Schlüssel an Google Übersetzer.",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "Nicht übersetzter Text bleibt auf Englisch. Wähle eine Sprache und dann Anwenden und neu laden.",
   "Unwatched episodes": "Ungesehene Folgen",
@@ -781,8 +792,8 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "Your sign-in, the services that track what you watch, and your relay.":
     "Deine Anmeldung, Dienste zur Erfassung deiner Wiedergaben und dein Relay.",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "Deine {n} angepassten Tastenkürzel werden auf die Standardbelegung zurückgesetzt.",
+  "settings.hotkeys.resetCounts":
+    "Angepasste Tastenkürzel ({bindings}) · Ausgeblendete Hinweise ({hints})",
   code: "Code",
   "each poster": "jedes Poster",
   "on hover": "beim Darüberfahren",
@@ -862,6 +873,12 @@ const settingsRefinements: Record<string, string> = {
     "Diese Computer sind mit diesem Harbor gekoppelt und können ihm mit Play on Titel senden.",
   "No computer has paired with this Harbor yet.":
     "Noch kein Computer ist mit diesem Harbor gekoppelt.",
+  "Review theme script": "Designskript prüfen",
+  "{name} includes JavaScript.": "{name} enthält JavaScript.",
+  "Import with script off": "Mit deaktiviertem Skript importieren",
+  "Import and run script": "Importieren und Skript ausführen",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "Harbor hat dieses Skript blockiert, weil das Design unsicheren Code enthält.",
   "This theme's script is turned off": "Das Skript dieses Themes ist ausgeschaltet",
   "This theme's script is running": "Das Skript dieses Themes läuft",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -913,8 +930,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "Öffnet Harbors Fehlerseite mit einem Beispielfehler, um ihr Aussehen zu prüfen.",
   "Jump through video 0-9": "Im Video springen 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Drücke 0-9, um zu diesem Zehntel des Videos zu springen (0 ist der Anfang, 5 die Mitte). Zum Ändern drücke eine Ziffer mit der gewünschten Zusatztaste oder Entf zum Ausschalten.",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "Drücke 0-9, um zu diesem Zehntel des Videos zu springen (0 ist der Anfang, 5 die Mitte). Zum Ändern drücke eine Ziffer mit der gewünschten Zusatztaste.",
   "Write a chat message": "Chatnachricht schreiben",
   "Open the watch-party chat box (in a Together room).":
     "Öffnet das Chatfeld der Watch-Party (in einem Together-Raum).",
@@ -988,6 +1005,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "Öffnet den Layout-Editor über dem Video, ohne die Wiedergabe zu verlassen.",
   Example: "Beispiel",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "Melde dich bei deinem Harbor-Konto an, um Discord einmal für alle deine Geräte zu verknüpfen.",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "Erlaube Harbor auf der geöffneten Discord-Seite. Falls ein Code verlangt wird, gib diesen ein:",
+  "Discord didn't link. Try again.": "Discord wurde nicht verknüpft. Versuche es erneut.",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "Verknüpfe Discord einmal, und es funktioniert auf jedem Gerät, das bei deinem Harbor-Konto angemeldet ist. Der Harbor-Server bewahrt die Erlaubnis verschlüsselt auf, bis du die Verknüpfung aufhebst.",
+  "Open Discord": "Discord öffnen",
+  "Scan this with your phone, or open the address and enter the code.":
+    "Scanne das mit deinem Handy oder öffne die Adresse und gib den Code ein.",
 };
 
 export default settingsRefinements;

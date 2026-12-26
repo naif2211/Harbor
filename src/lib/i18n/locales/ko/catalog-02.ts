@@ -135,8 +135,6 @@ const catalog02: Record<string, string> = {
   "Bring the Tissues": "휴지를 준비하세요",
   "Bring trusted source packages aboard through Harbor’s isolated extension worker.":
     "Harbor의 격리된 확장 프로그램 워커를 통해 신뢰하는 소스 패키지를 추가하세요.",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "Stremboxd 브리지를 통해 Letterboxd 관심 목록, 다이어리, 좋아요 표시한 영화 및 리스트를 Harbor로 가져옵니다.",
   "Bring your lists with you": "내 목록 가져오기",
   "Bring your own": "직접 추가",
   "Bring your own avatars into the library.": "내 아바타를 라이브러리로 가져오세요.",
@@ -275,7 +273,6 @@ const catalog02: Record<string, string> = {
   "Can post, moderate and invite": "게시, 관리 및 초대 가능",
   "Can't decide?": "결정하기 어렵나요?",
   Canada: "캐나다",
-  Cancel: "취소",
   "Cancel Edge TTS generation": "Edge TTS 생성 취소",
   "Cancel audio generation": "오디오 생성 취소",
   "Cancel autoplay": "자동 재생 취소",
@@ -320,7 +317,6 @@ const catalog02: Record<string, string> = {
   Catalog: "카탈로그",
   Catalogs: "카탈로그",
   "Catalogs & metadata": "카탈로그 및 메타데이터",
-  "Catalogs to show": "표시할 카탈로그",
   "Catch stremio:// install links inside Harbor": "Harbor에서 stremio:// 설치 링크 열기",
   Categories: "카테고리",
   Cause: "원인",
@@ -400,11 +396,10 @@ const catalog02: Record<string, string> = {
   "Checking with TMDB…": "TMDB에서 확인 중…",
   "Checking your connection": "연결 확인 중",
   "Checking {n} items…": "항목 {n}개 확인 중…",
-  "Checking {n} items…#few": "항목 {n}개 확인 중…#few",
-  "Checking {n} items…#one": "항목 {n}개 확인 중…#one",
+  "Checking {n} items…#few": "항목 {n}개 확인 중…",
+  "Checking {n} items…#one": "항목 {n}개 확인 중…",
   "Checking {total} episodes for sources.": "{total}개 에피소드의 소스를 확인하는 중입니다.",
   "Checking...": "확인 중...",
-  "Checking…": "확인 중…",
   "Checks that this network can reach trackers and peers.":
     "이 네트워크에서 트래커와 피어에 연결할 수 있는지 확인합니다.",
   "Childhood cancer research and treatment. Families are never billed for care, travel, housing, or food.":
@@ -580,7 +575,6 @@ const catalog02: Record<string, string> = {
   "Clock format": "시간 형식",
   "Clock size": "시계 크기",
   "Clock style": "시계 스타일",
-  Close: "닫기",
   "Close Harbor?": "Harbor를 닫으시겠습니까?",
   "Close Manga selection": "만화 선택 닫기",
   "Close cell": "셀 닫기",
@@ -703,12 +697,10 @@ const catalog02: Record<string, string> = {
   Conflict: "충돌",
   "Congrats! Tap to view your badges.": "축하합니다! 탭하여 배지를 확인하세요.",
   Connect: "연결",
-  "Connect / Verify": "연결 / 확인",
   "Connect AniList in Harbor on your computer to see your lists here.":
     "컴퓨터의 Harbor에서 AniList를 연결하면 여기서 목록을 볼 수 있습니다.",
   "Connect Discord or Telegram and Harbor posts a message when something you follow is about to drop. Hit Test to send yourself a sample first.":
     "Discord 또는 Telegram을 연결하면 팔로우한 콘텐츠의 공개가 임박했을 때 Harbor가 메시지를 보냅니다. 먼저 테스트를 눌러 샘플 메시지를 보내 보세요.",
-  "Connect Letterboxd": "Letterboxd 연결",
   "Connect MyAnimeList": "MyAnimeList 연결",
   "Connect MyAnimeList in Harbor on your computer to see your lists here.":
     "컴퓨터의 Harbor에서 MyAnimeList를 연결하면 여기서 목록을 볼 수 있습니다.",

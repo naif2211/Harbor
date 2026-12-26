@@ -11,6 +11,7 @@ import type { ActionFeedback } from "@/components/player/action-indicator";
 import { useT } from "@/lib/i18n";
 import type { PlayerBridge, PlayerSnapshot, TrackInfo } from "@/lib/player/bridge";
 import type { AbLoopState } from "./use-ab-loop";
+import type { SourceError } from "./use-auto-retry";
 import { useClipRecorder } from "./use-clip-recorder";
 import { useFrameGrab } from "./use-frame-grab";
 import { useGifRecorder } from "./use-gif-recorder";
@@ -27,6 +28,7 @@ export function usePlayerHotkeys(params: {
   drawMode: boolean;
   setDrawMode: Dispatch<SetStateAction<boolean>>;
   closePlayer: () => Promise<void>;
+  sourceError: SourceError | null;
   returnToPreview?: () => void;
   playPauseToggle: () => void;
   seekStep: (delta: number) => void;
@@ -73,6 +75,7 @@ export function usePlayerHotkeys(params: {
     drawMode,
     setDrawMode,
     closePlayer,
+    sourceError,
     returnToPreview,
     playPauseToggle,
     seekStep,
@@ -136,6 +139,7 @@ export function usePlayerHotkeys(params: {
     drawMode,
     setDrawMode,
     closePlayer,
+    sourceError,
     returnToPreview,
     playPauseToggle,
     seekStep,

@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "Harbor पर देखें",
+  "View Episode on Harbor": "Harbor पर एपिसोड देखें",
+  "Answer three questions to turn off the adult content filter.":
+    "वयस्क सामग्री का फ़िल्टर बंद करने के लिए तीन सवालों के जवाब दें।",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "वयस्क सामग्री छिपाता है और वयस्कों के लिए बने ऐड-ऑन और प्लगइन को चलने से रोकता है। यह डिफ़ॉल्ट रूप से चालू है।",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "यह ऐड-ऑन इंस्टॉल करने के लिए सेटिंग में “वयस्क सामग्री छिपाएँ” बंद करें।",
   "Lock controls": "नियंत्रण लॉक करें",
   "Change these in Settings.": "इसे सेटिंग में बदलें।",
   "Hide shortcut in tooltip": "टूलटिप में शॉर्टकट छिपाएँ",
@@ -436,8 +444,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "कुछ पल रुकने के बाद चुनिंदा क्षेत्र में ट्रेलर चलाएँ।",
   "Play preview": "प्रीव्यू चलाएँ",
-  "Playback and navigation preferences stay as they are.":
-    "प्लेबैक और नेविगेशन की प्राथमिकताएँ वैसी ही रहेंगी।",
+  "settings.hotkeys.resetEffects":
+    "शॉर्टकट अपनी डिफ़ॉल्ट सेटिंग पर लौट जाएँगे। चालू टूलटिप में छिपाए गए शॉर्टकट फिर से दिखेंगे।",
   "Playback buffering": "प्लेबैक बफ़रिंग",
   "Playback controls": "प्लेबैक कंट्रोल",
   "Please check the details you entered and try again.": "दर्ज की गई जानकारी जाँचकर फिर कोशिश करें।",
@@ -681,6 +689,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "अज्ञात आकार वाली स्ट्रीम भी मेल खाती हैं। कोई सीमा न रखने के लिए खाली छोड़ें या 0 दर्ज करें।",
   "Unrecognized file.": "फ़ाइल पहचानी नहीं गई।",
+  "Translate missing text": "अनुपलब्ध टेक्स्ट का अनुवाद करें",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "जब TMDB पर अनुवाद न हो, तो शीर्षक और विवरण ऊपर चुनी गई भाषा में मशीन से अनुवादित होते हैं। Harbor यह टेक्स्ट आपके AI खोज प्रदाता को भेजता है, या कुंजी न होने पर Google अनुवाद को।",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "अनूदित न हुआ टेक्स्ट अंग्रेज़ी में रहेगा। भाषा चुनें, फिर लागू करें और रीलोड करें चुनें।",
   "Unwatched episodes": "न देखे गए एपिसोड",
@@ -740,8 +751,7 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "आपका सत्र समाप्त हो गया है। फिर से साइन इन करें।",
   "Your sign-in, the services that track what you watch, and your relay.":
     "आपका साइन-इन, देखने का रिकॉर्ड रखने वाली सेवाएँ और रिले।",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "आपके {n} कस्टम शॉर्टकट डिफ़ॉल्ट पर लौट जाएँगे।",
+  "settings.hotkeys.resetCounts": "कस्टम शॉर्टकट ({bindings}) · छिपाए गए शॉर्टकट संकेत ({hints})",
   code: "कोड",
   "each poster": "हर पोस्टर",
   "on hover": "माउस रखने पर",
@@ -817,6 +827,12 @@ const settingsRefinements: Record<string, string> = {
     "ये कंप्यूटर इस Harbor के साथ पेयर हैं और Play on से इसे टाइटल भेज सकते हैं।",
   "No computer has paired with this Harbor yet.":
     "अभी तक किसी कंप्यूटर ने इस Harbor के साथ पेयर नहीं किया है।",
+  "Review theme script": "थीम की स्क्रिप्ट जाँचें",
+  "{name} includes JavaScript.": "{name} में JavaScript है।",
+  "Import with script off": "स्क्रिप्ट बंद रखकर इंपोर्ट करें",
+  "Import and run script": "इंपोर्ट करके स्क्रिप्ट चलाएँ",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "थीम में असुरक्षित कोड होने के कारण Harbor ने यह स्क्रिप्ट ब्लॉक कर दी है।",
   "This theme's script is turned off": "इस थीम की स्क्रिप्ट बंद है",
   "This theme's script is running": "इस थीम की स्क्रिप्ट चल रही है",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -866,8 +882,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "Harbor का त्रुटि पेज एक नमूना त्रुटि के साथ खोलें, ताकि उसका रूप जाँच सकें।",
   "Jump through video 0-9": "वीडियो में जाएँ 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "वीडियो के उस दसवें हिस्से पर जाने के लिए 0-9 दबाएँ (0 शुरुआत है, 5 बीच)। बदलने के लिए, अपने चुने मॉडिफ़ायर के साथ कोई अंक दबाएँ, या बंद करने के लिए Delete दबाएँ।",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "वीडियो के उस दसवें हिस्से पर जाने के लिए 0-9 दबाएँ (0 शुरुआत है, 5 बीच)। बदलने के लिए, अपने चुने मॉडिफ़ायर के साथ कोई अंक दबाएँ।",
   "Write a chat message": "चैट संदेश लिखें",
   "Open the watch-party chat box (in a Together room).":
     "वॉच-पार्टी का चैट बॉक्स खोलें (Together रूम में)।",
@@ -941,6 +957,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "प्लेबैक छोड़े बिना वीडियो के ऊपर लेआउट एडिटर खोलता है।",
   Example: "उदाहरण",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "अपने सभी डिवाइस के लिए Discord को एक बार लिंक करने के लिए अपने Harbor खाते में साइन इन करें।",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "खुले हुए Discord पेज पर Harbor को अनुमति दें। अगर कोड माँगा जाए, तो यह डालें:",
+  "Discord didn't link. Try again.": "Discord लिंक नहीं हुआ। फिर से कोशिश करें।",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "Discord को एक बार लिंक करें और यह आपके Harbor खाते में साइन इन किए हर डिवाइस पर काम करेगा। लिंक हटाने तक Harbor का सर्वर इस अनुमति को एन्क्रिप्ट करके रखता है।",
+  "Open Discord": "Discord खोलें",
+  "Scan this with your phone, or open the address and enter the code.":
+    "इसे अपने फ़ोन से स्कैन करें, या पता खोलकर कोड डालें।",
 };
 
 export default settingsRefinements;

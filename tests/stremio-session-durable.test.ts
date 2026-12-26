@@ -225,24 +225,29 @@ test("the legacy migration marker is never restored", async () => {
   }
 });
 
-test("backups leave out the session mirror like the harbor.auth keys themselves", async () => {
-  const h = harness({ local: { "harbor.profiles.v1": ROSTER } });
+test("backups always omit Stremio and include Trakt only with service sign-ins", async () => {
+  const h = harness({ local: { "harbor.profiles.v1": ROSTER, "harbor.auth.p_main": SESSION } });
   const mirror = { [`${MIRROR}.p_main`]: SESSION, "harbor.trakt.session.v1": "{}" };
   const empty = {};
   const mocks: Record<string, unknown> = {
     "@/lib/download-text": empty,
     "@/lib/profile-sync/backup-payload": { buildSyncBackup: () => ({}) },
     "@/lib/theme-storage": { loadBgImage: async () => null },
+    "@/lib/custom-themes": { backupCustomThemes: async () => "[]" },
+    "@/lib/font-storage": { loadAllFontData: async () => ({}) },
     "@/lib/profiles": { readAllProfilesIdentity: () => [] },
     "@/lib/active-profile-id": { activeProfileId: () => "p_main" },
     "@/lib/secret-store": {
       getAllSecrets: () => ({ ...mirror }),
       isSecretKey: (key: string) => key in mirror,
+      isMusicSignInKey: () => false,
+      readMusicSignIns: async () => ({}),
       STREMIO_SESSION_SECRET_PREFIX: MIRROR,
     },
     "@/lib/storage-recovery": empty,
-    "@/lib/durable-store": { flushDurableStore: async () => {} },
-    "@/lib/settings/backup-restore": empty,
+    "@/lib/durable-store": { flushDurableStore: async () => {}, durableSnapshot: () => ({}) },
+    "@/lib/settings/backup-restore": { isSettingsKey: () => false },
+    "@/lib/theme-js-consent": { THEME_JS_CONSENT_KEY: "harbor.theme-js-consent.v1" },
     "@/lib/settings/secret-fields": { isSettingsSecretsKey: () => false },
     "@/lib/iptv/url-credentials": { URL_SECRET_PLACEHOLDER: "***", hasUrlSecrets: () => false },
     "@/lib/local-library": {
@@ -255,9 +260,13 @@ test("backups leave out the session mirror like the harbor.auth keys themselves"
       assert.ok(Object.hasOwn(mocks, name), `Unexpected import: ${name}`);
       return mocks[name];
     }) as { buildBackup: (sections?: string[]) => Promise<{ data: Record<string, string> }> };
-    const exported = await backup.buildBackup();
-    assert.equal(exported.data[`${MIRROR}.p_main`], undefined);
-    assert.equal(exported.data["harbor.trakt.session.v1"], "{}", "other sessions still export");
+    for (const sections of [undefined, ["sessions"], ["settings"]]) {
+      const { data } = await backup.buildBackup(sections);
+      assert.equal(data[`${MIRROR}.p_main`], undefined);
+      assert.equal(data["harbor.auth.p_main"], undefined);
+      const withSignIns = !sections || sections.includes("sessions");
+      assert.equal(data["harbor.trakt.session.v1"], withSignIns ? "{}" : undefined);
+    }
   } finally {
     h.restore();
   }

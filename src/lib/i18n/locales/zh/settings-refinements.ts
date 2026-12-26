@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "在 Harbor 上查看",
+  "View Episode on Harbor": "在 Harbor 上查看本集",
+  "Answer three questions to turn off the adult content filter.":
+    "请回答三个问题以关闭成人内容过滤器。",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "隐藏成人内容，并阻止成人内容扩展和插件运行。默认开启。",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "要安装此扩展，请在设置中关闭“隐藏成人内容”。",
   "Lock controls": "锁定控件",
   "Change these in Settings.": "可在设置中更改。",
   "Hide shortcut in tooltip": "在工具提示中隐藏快捷键",
@@ -422,7 +430,8 @@ const settingsRefinements: Record<string, string> = {
   "Picker details": "选择器详情",
   "Play a trailer in the featured area after a short pause.": "短暂停留后，在精选区域播放预告片。",
   "Play preview": "播放预览",
-  "Playback and navigation preferences stay as they are.": "播放和导航偏好保持不变。",
+  "settings.hotkeys.resetEffects":
+    "快捷键将恢复为默认设置。启用工具提示后，之前隐藏的快捷键将重新显示。",
   "Playback buffering": "播放缓冲",
   "Playback controls": "播放控件",
   "Please check the details you entered and try again.": "请检查输入的信息后重试。",
@@ -658,6 +667,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "大小未知的播放源仍可匹配。留空或输入 0 表示不限。",
   "Unrecognized file.": "无法识别的文件。",
+  "Translate missing text": "翻译缺失的文本",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "当 TMDB 没有译文时，将标题和简介机器翻译成上方所选语言。Harbor 会把这些文本发送给你的 AI 搜索服务商；没有密钥时发送给 Google 翻译。",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "未翻译的文字保持英文。选择语言后，点击应用并重新加载。",
   "Unwatched episodes": "未看剧集",
@@ -716,8 +728,7 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "登录会话已过期，请重新登录。",
   "Your sign-in, the services that track what you watch, and your relay.":
     "登录、观看记录服务和中继。",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "你的 {n} 个自定义快捷键将恢复为默认值。",
+  "settings.hotkeys.resetCounts": "自定义快捷键（{bindings} 个）· 已隐藏的快捷键提示（{hints} 个）",
   code: "代码",
   "each poster": "每张海报",
   "on hover": "悬停时",
@@ -790,6 +801,12 @@ const settingsRefinements: Record<string, string> = {
   "These computers paired with this Harbor and can send it titles with Play on.":
     "这些电脑已与此 Harbor 配对，可以通过 Play on 向它发送作品。",
   "No computer has paired with this Harbor yet.": "还没有电脑与此 Harbor 配对。",
+  "Review theme script": "审查主题脚本",
+  "{name} includes JavaScript.": "{name} 包含 JavaScript。",
+  "Import with script off": "导入并禁用脚本",
+  "Import and run script": "导入并运行脚本",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "此主题包含不安全的代码，Harbor 已阻止运行该脚本。",
   "This theme's script is turned off": "此主题的脚本已关闭",
   "This theme's script is running": "此主题的脚本正在运行",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -838,8 +855,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "用示例错误打开 Harbor 的错误页，查看其外观。",
   "Jump through video 0-9": "视频跳转 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "按 0-9 跳到视频的对应十分之一处（0 为开头，5 为中间）。修改时，按住想用的修饰键再按任意数字，或按 Delete 关闭。",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "按 0-9 跳到视频的对应十分之一处（0 为开头，5 为中间）。修改时，按住想用的修饰键再按任意数字。",
   "Write a chat message": "写聊天消息",
   "Open the watch-party chat box (in a Together room).":
     "打开一起看的聊天框（在 Together 房间中）。",
@@ -913,6 +930,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "在视频上方打开布局编辑器，无需离开播放。",
   Example: "示例",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "登录你的 Harbor 账号，只需关联一次 Discord 即可用于所有设备。",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "请在打开的 Discord 页面上授权 Harbor。如果要求输入代码，请输入：",
+  "Discord didn't link. Try again.": "未能关联 Discord。请重试。",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "只需关联一次 Discord，所有登录你 Harbor 账号的设备都能使用。Harbor 的服务器会加密保存该授权，直到你取消关联。",
+  "Open Discord": "打开 Discord",
+  "Scan this with your phone, or open the address and enter the code.":
+    "用手机扫描，或打开该网址并输入代码。",
 };
 
 export default settingsRefinements;

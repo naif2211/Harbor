@@ -1,10 +1,27 @@
+import discoverWords from "./tr/discover-words";
+import playerWords from "./tr/player-words";
+import pickerWords from "./tr/picker-words";
+import sourceFailure from "./tr/source-failure";
+import interfaceFill from "./tr/interface-fill";
+import interfaceFill2 from "./tr/interface-fill-2";
+import accountSync from "./tr/account-sync";
+import letterboxd from "./tr/letterboxd";
+import profilePrivacy from "./tr/profile-privacy";
 import readerTools from "./tr/reader-tools";
 import seekSteps from "./tr/seek-steps";
+import searchShortcuts from "./tr/search-shortcuts";
+import torboxLibrary from "./tr/torbox-library";
+import noSources from "./tr/no-sources";
+import libraryDetails from "./tr/library-details";
 import episodeHeatmap from "./tr/episode-heatmap";
 import screensaver from "./tr/screensaver";
 import reviews from "./tr/reviews";
+import personWords from "./tr/person-words";
+import simklRemoval from "./tr/simkl-removal";
+import listRemoval from "./tr/list-removal";
 import playOrders from "./tr/play-orders";
 import pickerModern from "./tr/picker-modern";
+import androidConnect from "./tr/android-connect";
 import hdrAuto from "./tr/hdr-auto";
 import gameRomLibrary from "./tr/game-rom-library";
 import gameNotes from "./tr/game-notes";
@@ -175,6 +192,10 @@ const tr: Record<string, string> = {
     "Oynatma başladığında yaş sınırları ve içerik uyarıları.",
   ...gameCommunity,
   ...episodeHeatmap,
+  ...searchShortcuts,
+  ...torboxLibrary,
+  ...noSources,
+  ...libraryDetails,
   ...screensaver,
   ...torrentDialog,
   "nav.games": "Oyunlar",
@@ -190,7 +211,6 @@ const tr: Record<string, string> = {
   Translations: "Çeviriler",
   "Translating…": "Çevriliyor…",
   "Showing {lang}": "{lang} gösteriliyor",
-  "Show all": "Tümünü göster",
   "games.download.speed.title": "İndirme hızı",
   "games.download.speed.note":
     "Bu profilin doğrudan indirmeleri ve torrentleri arasında paylaşılır. Bir torrentin kendi sınırı daha düşük olabilir.",
@@ -441,7 +461,11 @@ const tr: Record<string, string> = {
   ...playOrders,
   ...pickerModern,
   ...hdrAuto,
+  ...androidConnect,
   ...reviews,
+  ...personWords,
+  ...simklRemoval,
+  ...listRemoval,
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
@@ -503,9 +527,22 @@ const tr: Record<string, string> = {
     "Refract izleme listesi değişikliğini doğrulayamadı. Tekrar dene.",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...themeHarbor,
+  ...discoverWords,
+  ...playerWords,
+  ...pickerWords,
+  ...awardWords,
+  ...sourceFailure,
+  ...profilePrivacy,
+  ...letterboxd,
+  ...accountSync,
+  ...interfaceFill,
+  ...interfaceFill2,
 };
 
 export default tr;
 import videoCast from "./tr/video-cast";
 import castStudio from "./tr/cast-studio";
 import externalAudio from "./tr/external-audio";
+import themeHarbor from "./tr/theme-harbor";
+import awardWords from "./tr/award-words";

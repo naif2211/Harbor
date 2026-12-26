@@ -17,7 +17,7 @@ import {
 import { adaptivePreloadPlan, ReadingPace, stripPreloadCount } from "@/lib/manga/adaptive-preload";
 import { chapterImageStatistics, chapterImageBlob } from "./manga-reader/chapter-image-cache";
 import { pageHeadersFor } from "@/lib/manga/plugins/adapter";
-import { t, useT } from "@/lib/i18n";
+import { isRtl, t, useT, useUiLanguage } from "@/lib/i18n";
 import { downloadMangaPage } from "@/lib/manga-downloads";
 import { invoke } from "@tauri-apps/api/core";
 import { enhancePageForExport } from "@/lib/manga/upscale/export-page";
@@ -95,6 +95,7 @@ import { ReaderNav } from "./manga-reader/reader-nav";
 import { BookmarksPanel, BookmarkPagePicker } from "./manga-reader/reader-bookmarks";
 import { ReaderMatchPicker } from "./manga-reader/reader-match-picker";
 import { useReaderProgress } from "./manga-reader/hooks/use-reader-progress";
+import { useReaderChrome } from "./manga-reader/hooks/use-reader-chrome";
 import { useReaderPaging } from "./manga-reader/hooks/use-reader-paging";
 import { readerKeyAction, readerScrollTarget } from "./manga-reader/reader-keyboard";
 import { detectWebtoon, knownPageAspect } from "./manga-reader/reader-utils";
@@ -186,7 +187,8 @@ export function MangaReader({
   const [autoScrollExpanded, setAutoScrollExpanded] = useState(false);
   const [exitLocalSeq, setExitLocalSeq] = useState(0);
   const [bookSpread, setBookSpread] = useState("");
-  const [chromeOpen, setChromeOpen] = useState(true);
+  const [chapterMenuOpen, setChapterMenuOpen] = useState(false);
+  const { chromeOpen, showChrome } = useReaderChrome(chapterMenuOpen);
   const [manualHide, setManualHide] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
@@ -199,13 +201,13 @@ export function MangaReader({
   const [edge, setEdge] = useState({ top: false, bottom: false });
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageEls = useRef<Array<HTMLDivElement | null>>([]);
-  const hideTimer = useRef<number | undefined>(undefined);
   const settled = useRef(false);
   const [resumeReady, setResumeReady] = useState(false);
   const [bookStart, setBookStart] = useState(startPage ?? 0);
   const bookApi = useRef<BookApi | null>(null);
   const pendingBookPage = useRef<number | null>(null);
   const { activeId } = useProfiles();
+  // The chapter stays where it is when somebody else is chosen, so `pid` does not load it again.
   const pid = activeId ?? "default";
   const { settings, update } = useSettings();
   const matchBinding = effectiveBinding("mangaMatch", settings.hotkeys);
@@ -292,6 +294,9 @@ export function MangaReader({
   const horizontal = effMode === "long-h";
   const paged = effMode === "paged" || double || book;
   const rtl = prefs.rtl;
+  // The long strip has no next page to the side, so its buttons follow the app's language.
+  const appRtl = isRtl(useUiLanguage());
+  const nextLeft = effMode === "long" ? appRtl : rtl;
   const autoNext = prefs.autoNextChapter;
   const {
     aspects,
@@ -516,7 +521,6 @@ export function MangaReader({
     };
   }, [
     chapterKey,
-    pid,
     pagesOverride,
     reloadTick,
     startPage,
@@ -524,20 +528,6 @@ export function MangaReader({
     startFraction,
     disableMangaPersistence,
   ]);
-
-  useEffect(() => {
-    const bump = () => {
-      setChromeOpen(true);
-      window.clearTimeout(hideTimer.current);
-      hideTimer.current = window.setTimeout(() => setChromeOpen(false), 2600);
-    };
-    bump();
-    window.addEventListener("mousemove", bump);
-    return () => {
-      window.removeEventListener("mousemove", bump);
-      window.clearTimeout(hideTimer.current);
-    };
-  }, []);
 
   useEffect(() => {
     if (!prefs.focusMode) {
@@ -822,7 +812,12 @@ export function MangaReader({
       const root = scrollRef.current;
       const nav =
         !e.shiftKey &&
-        readerKeyAction(e.key, effMode, rtl, !!root && root.scrollHeight - root.clientHeight > 2);
+        readerKeyAction(
+          e.key,
+          effMode,
+          nextLeft,
+          !!root && root.scrollHeight - root.clientHeight > 2,
+        );
       if (nav) {
         if (
           settingsOpen ||
@@ -1128,7 +1123,7 @@ export function MangaReader({
 
   const focus = prefs.focusMode;
   const autoShown = !manualHide && chromeOpen;
-  const barVisible = focus ? edge.top && !manualHide : autoShown;
+  const barVisible = focus ? (edge.top || chapterMenuOpen) && !manualHide : autoShown;
   const footerVisible = focus ? edge.bottom && !manualHide : autoShown;
   const controlsVisible = focus ? (edge.top || edge.bottom) && !manualHide : autoShown;
   const chromeVisible = (focus ? edge.top || edge.bottom : chromeOpen) && !manualHide;
@@ -1137,9 +1132,7 @@ export function MangaReader({
       setManualHide(true);
     } else {
       setManualHide(false);
-      setChromeOpen(true);
-      window.clearTimeout(hideTimer.current);
-      hideTimer.current = window.setTimeout(() => setChromeOpen(false), 2600);
+      showChrome();
     }
   };
   const bookResume = useMemo(
@@ -1907,6 +1900,7 @@ export function MangaReader({
       atLastChapter={atLastChapter}
       titleCompleted={titleCompleted}
       label={chapterLabel(chapter)}
+      nextLeft={nextLeft}
       onNext={() => nextIndex != null && onChangeIndex(nextIndex)}
       onExit={onExit}
     />
@@ -2156,6 +2150,7 @@ export function MangaReader({
       {!loading && !failed && !complete && controlsVisible && (
         <ReaderNav
           pos={prefs.navPos}
+          nextLeft={nextLeft}
           onPrev={book ? () => bookApi.current?.prev() : prevPage}
           onNext={
             book ? (bookAtEnd ? advanceFromBookEnd : () => bookApi.current?.next()) : nextPage
@@ -2168,18 +2163,24 @@ export function MangaReader({
           visible={atChapterEnd && !prefs.hideChapterEndHint && !hintDismissed}
           atLastChapter={atLastChapter}
           titleCompleted={titleCompleted}
+          nextLeft={nextLeft}
           nextLabel={nextIndex != null ? chapterLabel(chapters[nextIndex]) : undefined}
           onNext={() => nextIndex != null && onChangeIndex(nextIndex)}
           onDismiss={() => setHintDismissed(true)}
         />
       )}
 
-      <div className="absolute inset-x-0 top-0 z-40">
+      <div
+        className="absolute inset-x-0 top-0 z-40"
+        onTouchStart={barVisible ? showChrome : undefined}
+        onTouchMove={barVisible ? showChrome : undefined}
+      >
         <ReaderBar
           visible={barVisible}
           chapters={collapsed}
           index={orderPos}
           onJumpChapter={(pos) => onChangeIndex(readingOrder[pos] ?? 0)}
+          onChapterMenuOpenChange={setChapterMenuOpen}
           fullscreen={fullscreen}
           onToggleFullscreen={toggleFullscreen}
           onOpenSettings={() => setSettingsOpen((v) => !v)}
@@ -2208,7 +2209,7 @@ export function MangaReader({
         />
       )}
 
-      {!persistenceDisabled && controlsVisible && !loading && !failed && (
+      {!persistenceDisabled && controlsVisible && !chapterMenuOpen && !loading && !failed && (
         <button
           type="button"
           onClick={() => setBookmarksOpen((v) => !v)}
@@ -2220,18 +2221,23 @@ export function MangaReader({
         </button>
       )}
 
-      {!disableMangaPersistence && controlsVisible && !loading && !failed && effMode === "long" && (
-        <button
-          type="button"
-          onClick={() => patchPrefs({ enablePageDownload: !prefs.enablePageDownload })}
-          onMouseDown={(e) => e.preventDefault()}
-          className={`absolute end-6 top-[124px] z-[92] grid h-11 w-11 place-items-center rounded-full bg-canvas/85 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] backdrop-blur-md transition duration-150 hover:text-accent active:scale-90 ${prefs.enablePageDownload ? "text-accent" : "text-ink-muted"}`}
-          aria-label={t("Download page")}
-          aria-pressed={prefs.enablePageDownload}
-        >
-          <Download size={19} />
-        </button>
-      )}
+      {!disableMangaPersistence &&
+        controlsVisible &&
+        !chapterMenuOpen &&
+        !loading &&
+        !failed &&
+        effMode === "long" && (
+          <button
+            type="button"
+            onClick={() => patchPrefs({ enablePageDownload: !prefs.enablePageDownload })}
+            onMouseDown={(e) => e.preventDefault()}
+            className={`absolute end-6 top-[124px] z-[92] grid h-11 w-11 place-items-center rounded-full bg-canvas/85 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.5)] backdrop-blur-md transition duration-150 hover:text-accent active:scale-90 ${prefs.enablePageDownload ? "text-accent" : "text-ink-muted"}`}
+            aria-label={t("Download page")}
+            aria-pressed={prefs.enablePageDownload}
+          >
+            <Download size={19} />
+          </button>
+        )}
 
       {!privateReading && bookmarksOpen && (
         <BookmarksPanel
@@ -2268,6 +2274,7 @@ export function MangaReader({
           totalPages={total}
           chapterNumber={chapter.chapter}
           visible={!controlsVisible}
+          nextLeft={nextLeft}
         />
       )}
 
@@ -2288,10 +2295,15 @@ export function MangaReader({
           </div>
         )}
       {!book && (
-        <div className="absolute inset-x-0 bottom-0 z-40">
+        <div
+          className="absolute inset-x-0 bottom-0 z-40"
+          onTouchStart={footerVisible ? showChrome : undefined}
+          onTouchMove={footerVisible ? showChrome : undefined}
+        >
           <ReaderFooter
             visible={footerVisible}
             mode={effMode}
+            nextLeft={nextLeft}
             currentPage={displayPage}
             totalPages={total}
             pageLabel={double && spreadPages.length ? spreadPages.join("-") : undefined}

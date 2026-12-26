@@ -25,6 +25,9 @@ export class TraktApiError extends Error {
   }
 }
 
+/** As long as `safeFetch` waits. Every request waits for the same new token, so one that hangs holds them all. */
+export const TRAKT_TIMEOUT_MS = 30_000;
+
 function baseHeaders(): HeadersInit {
   return {
     "Content-Type": "application/json",
@@ -42,9 +45,29 @@ function proxyHeaders(): HeadersInit {
   return { "Content-Type": "application/json" };
 }
 
+type Renewal = import("../account/tracker-sessions").Renewal<TraktSession>;
+let sharedRefresh: Renewal | null = null;
+
+export function configureRefresh(renew: Renewal | null) {
+  sharedRefresh = renew;
+}
+
 async function refreshAccessToken(): Promise<TraktSession | null> {
   const current = getSession();
-  if (!current) return null;
+  if (!current?.refreshToken) return null;
+  const owned = () => getSession() === current;
+  const apply = (next: TraktSession | null) => {
+    if (!owned()) return null;
+    setSession(next, false);
+    return next;
+  };
+  const exchange = () => exchangeRefresh(current);
+  if (sharedRefresh) return sharedRefresh(current, owned, exchange, apply);
+  const result = await exchange();
+  return result ? apply(result === "refused" ? null : result) : null;
+}
+
+async function exchangeRefresh(current: TraktSession): Promise<TraktSession | "refused" | null> {
   let res: Response;
   try {
     res = await fetch(TRAKT_TOKEN_PROXY, {
@@ -54,6 +77,7 @@ async function refreshAccessToken(): Promise<TraktSession | null> {
         refresh_token: current.refreshToken,
         grant_type: "refresh_token",
       }),
+      signal: AbortSignal.timeout(TRAKT_TIMEOUT_MS),
     });
   } catch {
     // A transport failure says nothing about the grant, so the stored session stays.
@@ -67,9 +91,7 @@ async function refreshAccessToken(): Promise<TraktSession | null> {
     // server error must not sign the listener out of their tracker and lose the
     // refresh token, which is the only thing that can restore it silently.
     if (res.status === 400 || res.status === 401 || res.status === 403) {
-      // A refresh token rotates on every use: a rejection means this one is spent.
-      const latest = getSession();
-      if (latest?.refreshToken === current.refreshToken) setSession(null);
+      return "refused";
     }
     return null;
   }
@@ -87,7 +109,6 @@ async function refreshAccessToken(): Promise<TraktSession | null> {
     expiresIn: data.expires_in,
     username: current.username,
   };
-  setSession(next);
   return next;
 }
 
@@ -109,11 +130,12 @@ async function doFetch(path: string, opts: TraktRequestOptions): Promise<Respons
     const session = getSession();
     if (session) headers["Authorization"] = `Bearer ${session.accessToken}`;
   }
+  const deadline = AbortSignal.timeout(TRAKT_TIMEOUT_MS);
   const init: RequestInit = {
     method: opts.method ?? "GET",
     headers,
-    ...(opts.signal ? { signal: opts.signal } : {}),
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    signal: opts.signal ? AbortSignal.any([deadline, opts.signal]) : deadline,
   };
   if (opts.beforeRequest) {
     await opts.beforeRequest();
@@ -147,6 +169,15 @@ function retryAtFromResponse(res: Response): number | undefined {
   return Number.isFinite(at) ? at : undefined;
 }
 
+// Trakt counts requests in windows of five minutes, so a longer wait is not meant for them.
+const SLOWER_AT_MOST_MS = 5 * 60_000;
+let slowerUntil = 0;
+
+/** Whether Trakt has asked for fewer requests just now, also after a second try. */
+export function isTraktSlowedDown(): boolean {
+  return Date.now() < slowerUntil;
+}
+
 /** Same request path as traktRequest, keeping the status and headers for callers
  * that need pagination or Retry-After metadata. */
 export async function traktRequestWithResponse<T>(
@@ -171,7 +202,10 @@ export async function traktRequestWithResponse<T>(
 
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw new TraktApiError(res.status, body, retryAtFromResponse(res));
+    const retryAt = retryAtFromResponse(res);
+    if (res.status === 429)
+      slowerUntil = Math.min(retryAt ?? Date.now() + 60_000, Date.now() + SLOWER_AT_MOST_MS);
+    throw new TraktApiError(res.status, body, retryAt);
   }
 
   if (res.status === 204) {

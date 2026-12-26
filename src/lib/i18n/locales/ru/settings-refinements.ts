@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "Открыть в Harbor",
+  "View Episode on Harbor": "Открыть серию в Harbor",
+  "Answer three questions to turn off the adult content filter.":
+    "Ответьте на три вопроса, чтобы отключить фильтр контента для взрослых.",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "Скрывает контент для взрослых и блокирует запуск дополнений и плагинов для взрослых. По умолчанию включён.",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "Чтобы установить это дополнение, отключите в настройках параметр «Скрыть контент для взрослых».",
   "Lock controls": "Заблокировать управление",
   "Change these in Settings.": "Измените это в настройках.",
   "Hide shortcut in tooltip": "Скрыть сочетание клавиш в подсказке",
@@ -446,8 +454,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "Воспроизводить трейлер в выделенной области после небольшой паузы.",
   "Play preview": "Воспроизвести предпросмотр",
-  "Playback and navigation preferences stay as they are.":
-    "Настройки воспроизведения и навигации остаются прежними.",
+  "settings.hotkeys.resetEffects":
+    "Будут восстановлены стандартные сочетания клавиш. Скрытые сочетания снова появятся во всплывающих подсказках, если они включены.",
   "Playback buffering": "Буферизация воспроизведения",
   "Playback controls": "Элементы управления воспроизведением",
   "Please check the details you entered and try again.":
@@ -704,6 +712,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "Неизвестные размеры также подходят. Оставьте пустым или введите 0, чтобы принимать любой размер.",
   "Unrecognized file.": "Неизвестный файл.",
+  "Translate missing text": "Переводить недостающий текст",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "Если в TMDB нет перевода, названия и описания переводятся машинно на выбранный выше язык. Harbor отправляет этот текст вашему провайдеру ИИ-поиска, а без ключа — в Google Переводчик.",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "Непереведённый текст остаётся на английском. Выберите язык, затем нажмите «Применить и перезагрузить».",
   "Unwatched episodes": "Непросмотренные серии",
@@ -766,8 +777,8 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "Срок действия сеанса истёк. Войдите снова.",
   "Your sign-in, the services that track what you watch, and your relay.":
     "Вход в аккаунт, сервисы учёта просмотренного и ваш ретранслятор.",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "Ваши настроенные сочетания клавиш ({n}) будут сброшены к значениям по умолчанию.",
+  "settings.hotkeys.resetCounts":
+    "Изменённые сочетания клавиш ({bindings}) · Скрытые подсказки ({hints})",
   code: "код",
   "each poster": "каждый постер",
   "on hover": "при наведении",
@@ -847,6 +858,12 @@ const settingsRefinements: Record<string, string> = {
     "Эти компьютеры сопряжены с этим Harbor и могут отправлять ему тайтлы через Play on.",
   "No computer has paired with this Harbor yet.":
     "С этим Harbor ещё не сопряжён ни один компьютер.",
+  "Review theme script": "Проверить скрипт темы",
+  "{name} includes JavaScript.": "{name} содержит JavaScript.",
+  "Import with script off": "Импортировать с отключённым скриптом",
+  "Import and run script": "Импортировать и запустить скрипт",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "Harbor заблокировал этот скрипт, так как тема содержит небезопасный код.",
   "This theme's script is turned off": "Скрипт этой темы отключён",
   "This theme's script is running": "Скрипт этой темы работает",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -898,8 +915,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "Открывает страницу ошибки Harbor с примером ошибки, чтобы проверить её вид.",
   "Jump through video 0-9": "Переход по видео 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Нажмите 0-9, чтобы перейти к этой десятой части видео (0 — начало, 5 — середина). Чтобы изменить, нажмите любую цифру с нужным модификатором или Delete, чтобы отключить.",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "Нажмите 0-9, чтобы перейти к этой десятой части видео (0 — начало, 5 — середина). Чтобы изменить, нажмите любую цифру с нужным модификатором.",
   "Write a chat message": "Написать в чат",
   "Open the watch-party chat box (in a Together room).":
     "Открывает поле чата совместного просмотра (в комнате Together).",
@@ -975,6 +992,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "Открывает редактор раскладки поверх видео, не прерывая воспроизведение.",
   Example: "Пример",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "Войдите в аккаунт Harbor, чтобы привязать Discord один раз для всех устройств.",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "Разрешите доступ Harbor на открывшейся странице Discord. Если потребуется код, введите этот:",
+  "Discord didn't link. Try again.": "Не удалось привязать Discord. Повторите попытку.",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "Привяжите Discord один раз, и он будет работать на всех устройствах, где выполнен вход в ваш аккаунт Harbor. Сервер Harbor хранит разрешение в зашифрованном виде, пока вы не отвяжете аккаунт.",
+  "Open Discord": "Открыть Discord",
+  "Scan this with your phone, or open the address and enter the code.":
+    "Отсканируйте код телефоном или откройте адрес и введите код.",
 };
 
 export default settingsRefinements;

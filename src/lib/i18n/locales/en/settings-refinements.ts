@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "View on Harbor",
+  "View Episode on Harbor": "View Episode on Harbor",
+  "Answer three questions to turn off the adult content filter.":
+    "Answer three questions to turn off the adult content filter.",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "Hides adult content and prevents adult addons and plugins from running. On by default.",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "Turn off Hide adult content in Settings to install this addon.",
   "Legacy compatibility option": "Legacy compatibility option",
   "Spooktober banner": "Spooktober banner",
   "Prefer IMDb IDs for anime": "Prefer IMDb IDs for anime",
@@ -439,8 +447,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "Play a trailer in the featured area after a short pause.",
   "Play preview": "Play preview",
-  "Playback and navigation preferences stay as they are.":
-    "Playback and navigation preferences stay as they are.",
+  "settings.hotkeys.resetEffects":
+    "Shortcuts will return to their defaults. Hidden shortcut hints will be shown again in enabled tooltips.",
   "Playback buffering": "Playback buffering",
   "Playback controls": "Playback controls",
   "Please check the details you entered and try again.":
@@ -700,6 +708,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "Unknown sizes still match. Leave blank or enter 0 for any.",
   "Unrecognized file.": "Unrecognized file.",
+  "Translate missing text": "Translate missing text",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "Untranslated text stays in English. Choose a language, then select Apply and reload.",
   "Unwatched episodes": "Unwatched episodes",
@@ -763,8 +774,7 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "Your session expired. Sign in again.",
   "Your sign-in, the services that track what you watch, and your relay.":
     "Your sign-in, the services that track what you watch, and your relay.",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "Your {n} custom shortcuts will return to their defaults.",
+  "settings.hotkeys.resetCounts": "Custom shortcuts ({bindings}) · Hidden shortcut hints ({hints})",
   code: "code",
   "each poster": "each poster",
   "on hover": "on hover",
@@ -838,6 +848,12 @@ const settingsRefinements: Record<string, string> = {
   "These computers paired with this Harbor and can send it titles with Play on.":
     "These computers paired with this Harbor and can send it titles with Play on.",
   "No computer has paired with this Harbor yet.": "No computer has paired with this Harbor yet.",
+  "Review theme script": "Review theme script",
+  "{name} includes JavaScript.": "{name} includes JavaScript.",
+  "Import with script off": "Import with script off",
+  "Import and run script": "Import and run script",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "Harbor blocked this script because the theme contains unsafe code.",
   "This theme's script is turned off": "This theme's script is turned off",
   "This theme's script is running": "This theme's script is running",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -897,8 +913,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "Open Harbor's error page with a sample error, to check how it looks.",
   "Jump through video 0-9": "Jump through video 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.",
   "Write a chat message": "Write a chat message",
   "Open the watch-party chat box (in a Together room).":
     "Open the watch-party chat box (in a Together room).",
@@ -983,6 +999,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "Open the layout editor over the video, without leaving playback.",
   Example: "Example",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "Sign in to your Harbor account to link Discord once for all your devices.",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:",
+  "Discord didn't link. Try again.": "Discord didn't link. Try again.",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.",
+  "Open Discord": "Open Discord",
+  "Scan this with your phone, or open the address and enter the code.":
+    "Scan this with your phone, or open the address and enter the code.",
 };
 
 export default settingsRefinements;

@@ -134,7 +134,9 @@ export function TogetherPopover({
   };
 
   const commitName = () => {
-    if (draftName.trim() && draftName.trim() !== displayName) setDisplayName(draftName);
+    const name = draftName.trim();
+    if (!name || name === displayName) return;
+    setDisplayName(name);
   };
 
   const goToSettings = () => {
@@ -459,9 +461,10 @@ export function TogetherPopover({
             <ChatHistoryToggle />
 
             <button
+              role="switch"
+              aria-checked={settings.togetherShareCursors}
               onClick={() => update({ togetherShareCursors: !settings.togetherShareCursors })}
               className="flex h-10 items-center justify-between gap-2 rounded-lg bg-white/[0.06] px-3 text-[12.5px] text-ink-muted transition-colors hover:bg-white/[0.10] hover:text-ink"
-              aria-pressed={settings.togetherShareCursors}
             >
               <span className="flex items-center gap-2">
                 <MousePointer2 size={13} strokeWidth={1.9} />
@@ -474,7 +477,7 @@ export function TogetherPopover({
                 }`}
               >
                 <span
-                  className={`block h-4 w-4 rounded-full bg-white shadow-sm ${
+                  className={`block h-4 w-4 rounded-full ${settings.togetherShareCursors ? "bg-on-accent" : "bg-white"} shadow-sm ${
                     settings.togetherShareCursors
                       ? "translate-x-4 rtl:-translate-x-4"
                       : "translate-x-0"

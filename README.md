@@ -394,14 +394,25 @@ Awards laurels surface across detail pages, covering Oscar, Emmy, BAFTA, Golden 
 Harbor is built to keep your data on your machine.
 
 - **No telemetry.** Harbor collects no analytics, usage tracking or crash telemetry.
-- **Your keys stay local.** TMDB, RPDB, OMDB and debrid credentials live on your device and go only to those providers.
+- **Video processing and device settings.** If enabled, a [paired processor](docs/webos.md#video-processing) receives the source URL, including any access token in it, and the playback options for that stream. Subtitle sync sends cue times. Burning in subtitles sends the selected ASS text. The processor contacts the provider directly and may download Harbor shader packs. The separate settings permission lets paired devices read and change supported preferences. Device commands use encryption after pairing. Initial pairing and the returned video stream use the local network without TLS. Use only devices and networks you trust.
+- **Remote pairing.** A paired remote can control playback and receive activity and metadata settings, including TMDB, RPDB and TVDB keys. Pair only on a trusted network. The local connection is unencrypted. Treat the pairing link and QR code as private.
+- **Discord Rich Presence.** Opening a Harbor title or episode link on the card requests that page from harborcommunity.site. The address includes the title type and IMDb ID, plus the season and episode numbers for an episode. It contains no account or profile information.
+- **Linked Discord account.** Linking is optional and done once per Harbor account. Harbor's server then keeps Discord's permission for the card, encrypted, together with the name of the Discord account, and gives your signed-in devices short-lived access. The card is on by default on those devices, and each one can switch it off. Harbor sends the activity you allow from the device straight to Discord, not to Harbor's server. A computer uses the Discord app instead while it is open. Unlinking deletes the permission from Harbor's server; you can also revoke it in Discord under Authorized Apps.
+- **Discord on Android without a Harbor account.** The phone can keep its own link. Its refresh token is encrypted using Android Keystore and excluded from backups, and unlinking removes it from the phone.
 - **Watch parties and casting stay yours.** Watch party relays deploy to your own Cloudflare account, and casting runs on your own network.
 - **A built in privacy blocker** at the WebView level, with a live counter.
+- **Live radio.** Radio Browser receives station searches and filters, and stations serve their artwork and streams directly.
+- **Translations.** Translating a review or lyrics, or turning on **Translate missing text**, sends that text to your AI Search provider, or to Google Translate when no key is set.
 - **You choose your sources.** What metadata and streams Harbor sees is entirely determined by the addons and services you configure.
 
 Some features do use Harbor's community backend at `harborcommunity.site`:
 
+- **TV setup by phone.** Scan the QR or enter the private 16-character code at [harborcommunity.site/themes/api/tv](https://harborcommunity.site/themes/api/tv). The phone and TV encrypt setup messages end to end. The mailbox receives a derived room ID and encrypted messages, never the code or encryption keys. The code lasts 10 minutes. Leaving setup asks the server to delete the room, which expires after 11 minutes even if the TV disconnects. Sign-in and key checks still go to Harbor, Stremio and TMDB respectively. Phone setup does not enable remote control.
 - **Harbor account (optional).** Signing in stores your profile, social features (friends, ratings, reviews, messages) and profile sync on the backend. The app uploads recent activity, watch counts and live watching status only while **Share watch activity** is on and your profile is not private. The Simkl profile card publishes its own watch counts and last-watched hour under its own switch; the Letterboxd card is built on your device and not uploaded.
+- **Account sync** is part of the Harbor account and on by default while you are signed in. It stores profiles, who watched what, lists, collections, pinned catalogs, manga progress, bookmarks and favorites, and settings, with separate settings for computers, phones and TVs. Your API keys for artwork, ratings, subtitles, sports and similar lookups (such as TMDB) are included, stored in a form the server can read; turn off **Sync API keys** to remove them from the account. Account sync excludes passwords, profile PINs, the Trakt client secret, the Cloudflare token, other sign-ins, server addresses, folders, hardware settings, and custom theme scripts, CSS and HTML. Stremio syncs your add-on collection through your Stremio account. Harbor loads it when you sign in to Stremio or restore that sign-in. Local-only installs stay on the device. For automatic pairing Harbor stores each device's name, platform, public key, last check-in and which devices you unpaired or forgot, but no pairing key or network address. Turn sync off per device under **Settings > Account > Sync**, and automatic pairing there or under **My Devices**.
+- **Sync sign-ins** is on by default. Your Harbor account shares Stremio, Trakt, AniList, MyAnimeList and Simkl sessions with your devices. Stremio verifies the session key. Signing out of a service on one device leaves the others signed in.
+- **Sync paid API keys** is off by default. If enabled, debrid, AI, music recognition and related keys and the TVDB subscriber PIN can be used by anyone signed in to a profile on this Harbor account. Their use can cost money.
+- Harbor's server stores these sessions and paid keys encrypted and can decrypt them to deliver them to your devices. Turning either switch off deletes that data from the account and leaves it on your devices. Profiles with a separate Harbor account are excluded from sign-in and key sharing. They are never part of the ordinary sync documents.
 - **Update checks and curated feeds** (rankings, award lists, hero art, logos) are fetched from it, and some metadata lookups (IGDB, TVDB, IMDb ratings, Simkl ratings) are proxied through it so no API keys ship in the app.
 - **Trakt, MyAnimeList and AniList sign in** exchange the OAuth code through a small proxy that holds the app secret; your tokens pass through it.
 - **Subtitle autosync** looks up timing corrections by the subtitle timing and the OpenSubtitles file hash (which identifies the release) and shares them with the video duration added; no account is involved. Turn it off with the autosync community opt out.
@@ -434,7 +445,7 @@ Download the latest build for macOS or Windows from the [Releases page](https://
 
 ## Configuration
 
-All keys and preferences live in **Settings** and persist locally. None of these keys is sent to a Harbor server; see [Privacy](#privacy) for what optional features do send.
+All keys and preferences live in **Settings** and persist locally. See [Privacy](#privacy) for which keys and sign-ins your Harbor account can share.
 
 | Setting                | Default      | What it does                                                                                |
 | ---------------------- | ------------ | ------------------------------------------------------------------------------------------- |
@@ -453,6 +464,8 @@ All keys and preferences live in **Settings** and persist locally. None of these
 
 ## Build from source
 
+To rebuild the HTTPS phone setup page, run `node scripts/tv-setup-page.mjs` from this checkout with dependencies installed and the server checkout at `../title-site`. It builds offline and writes the page and hashed assets to `../title-site/services/harbor-themes/src/ecosystem/tv-page/`. Deploy them with the service.
+
 Harbor is a Tauri 2 app: a React + TypeScript frontend and a Rust shell, with the stream engine living in the `harbor-core` Rust crate.
 
 **Prerequisites**
@@ -463,7 +476,7 @@ Harbor is a Tauri 2 app: a React + TypeScript frontend and a Rust shell, with th
 - [`wasm-pack`](https://rustwasm.github.io/wasm-pack/) (only needed to rebuild the WASM stream core)
 
 > [!IMPORTANT]
-> Before your first build, run `pnpm run setup`. It fetches the native sidecars (libmpv, mpv, yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step. On Linux, extracting the ffmpeg static build needs `tar` and `xz`; on Windows, extracting mpv needs [7-Zip](https://www.7-zip.org/) (`7z` on `PATH`), and the VC++ runtime DLLs are copied from the Visual Studio C++ build tools (`VC\Redist\MSVC`).
+> Before your first build, run `pnpm run setup`. It fetches the native sidecars (libmpv, mpv, yt-dlp, ffmpeg, ffprobe) and bundled fonts into `src-tauri/`. These are platform specific and not committed, so a fresh clone will not build without this step. On Linux, extracting the FFmpeg static build needs `tar` and `xz`. On Windows, setup verifies the pinned mpv, libmpv, FFmpeg and ffprobe builds and replaces stale copies. It uses Windows `tar.exe` for extraction and falls back to [7-Zip](https://www.7-zip.org/) (`7z` on `PATH`) on older systems. The VC++ runtime DLLs come from the Visual Studio C++ build tools (`VC\Redist\MSVC`).
 
 <details>
 <summary><b>Run in development</b></summary>

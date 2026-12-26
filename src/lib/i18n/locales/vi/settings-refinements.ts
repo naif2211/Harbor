@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "Xem trên Harbor",
+  "View Episode on Harbor": "Xem tập trên Harbor",
+  "Answer three questions to turn off the adult content filter.":
+    "Trả lời ba câu hỏi để tắt bộ lọc nội dung người lớn.",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "Ẩn nội dung người lớn và ngăn các tiện ích bổ sung cũng như plugin dành cho người lớn hoạt động. Mặc định bật.",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "Để cài đặt tiện ích bổ sung này, hãy tắt “Ẩn nội dung người lớn” trong phần Cài đặt.",
   "Lock controls": "Khóa điều khiển",
   "Change these in Settings.": "Bạn có thể thay đổi điều này trong Cài đặt.",
   "Hide shortcut in tooltip": "Ẩn phím tắt trong chú giải",
@@ -443,8 +451,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "Phát trailer ở khu vực nổi bật sau một khoảng dừng ngắn.",
   "Play preview": "Phát bản xem trước",
-  "Playback and navigation preferences stay as they are.":
-    "Tùy chọn phát và điều hướng được giữ nguyên.",
+  "settings.hotkeys.resetEffects":
+    "Các phím tắt sẽ trở về mặc định. Phím tắt đã ẩn sẽ hiển thị lại trong chú giải công cụ nếu tính năng này đang bật.",
   "Playback buffering": "Bộ đệm phát",
   "Playback controls": "Nút điều khiển phát",
   "Please check the details you entered and try again.":
@@ -698,6 +706,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "Dung lượng không rõ vẫn được chấp nhận. Để trống hoặc nhập 0 để chấp nhận mọi dung lượng.",
   "Unrecognized file.": "Không nhận dạng được tệp.",
+  "Translate missing text": "Dịch văn bản còn thiếu",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "Khi TMDB không có bản dịch, tiêu đề và mô tả sẽ được dịch máy sang ngôn ngữ ở trên. Harbor gửi văn bản đó đến nhà cung cấp Tìm kiếm AI của bạn, hoặc đến Google Dịch nếu không có khóa.",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "Nội dung chưa dịch vẫn hiển thị bằng tiếng Anh. Chọn ngôn ngữ, rồi chọn Áp dụng và tải lại.",
   "Unwatched episodes": "Tập chưa xem",
@@ -759,8 +770,8 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "Phiên của bạn đã hết hạn. Hãy đăng nhập lại.",
   "Your sign-in, the services that track what you watch, and your relay.":
     "Đăng nhập, các dịch vụ theo dõi nội dung bạn xem và chuyển tiếp của bạn.",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "{n} phím tắt tùy chỉnh sẽ trở về mặc định.",
+  "settings.hotkeys.resetCounts":
+    "Phím tắt tùy chỉnh ({bindings}) · Gợi ý phím tắt đã ẩn ({hints})",
   code: "mã",
   "each poster": "từng áp phích",
   "on hover": "khi di chuột lên",
@@ -838,6 +849,12 @@ const settingsRefinements: Record<string, string> = {
   "These computers paired with this Harbor and can send it titles with Play on.":
     "Các máy tính này đã ghép nối với Harbor này và có thể gửi nội dung đến nó bằng Play on.",
   "No computer has paired with this Harbor yet.": "Chưa có máy tính nào ghép nối với Harbor này.",
+  "Review theme script": "Xem lại tập lệnh của giao diện",
+  "{name} includes JavaScript.": "{name} có chứa JavaScript.",
+  "Import with script off": "Nhập và tắt tập lệnh",
+  "Import and run script": "Nhập và chạy tập lệnh",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "Harbor đã chặn tập lệnh này vì giao diện chứa mã không an toàn.",
   "This theme's script is turned off": "Tập lệnh của chủ đề này đang tắt",
   "This theme's script is running": "Tập lệnh của chủ đề này đang chạy",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -887,8 +904,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "Mở trang lỗi của Harbor với một lỗi mẫu để kiểm tra giao diện.",
   "Jump through video 0-9": "Nhảy trong video 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "Nhấn 0-9 để nhảy đến phần mười đó của video (0 là đầu, 5 là giữa). Để thay đổi, nhấn một chữ số bất kỳ cùng phím bổ trợ bạn muốn, hoặc Delete để tắt.",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "Nhấn 0-9 để nhảy đến phần mười đó của video (0 là đầu, 5 là giữa). Để thay đổi, nhấn một chữ số bất kỳ cùng phím bổ trợ bạn muốn.",
   "Write a chat message": "Viết tin nhắn trò chuyện",
   "Open the watch-party chat box (in a Together room).":
     "Mở ô trò chuyện của buổi xem chung (trong phòng Together).",
@@ -962,6 +979,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "Mở trình chỉnh sửa bố cục ngay trên video mà không rời khỏi phát lại.",
   Example: "Ví dụ",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "Đăng nhập vào tài khoản Harbor để liên kết Discord một lần cho mọi thiết bị.",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "Cho phép Harbor trên trang Discord vừa mở. Nếu được hỏi mã, hãy nhập mã này:",
+  "Discord didn't link. Try again.": "Chưa liên kết được Discord. Hãy thử lại.",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "Liên kết Discord một lần là dùng được trên mọi thiết bị đã đăng nhập tài khoản Harbor của bạn. Máy chủ Harbor giữ quyền này ở dạng mã hóa cho đến khi bạn hủy liên kết.",
+  "Open Discord": "Mở Discord",
+  "Scan this with your phone, or open the address and enter the code.":
+    "Quét mã này bằng điện thoại, hoặc mở địa chỉ và nhập mã.",
 };
 
 export default settingsRefinements;

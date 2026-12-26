@@ -609,7 +609,7 @@ export function useTrackAutoload(params: {
             const skipUrls = new Set([
               ...loadedUrls,
               ...(snapRef.current.subtitleTracks ?? [])
-                .map((track) => track.url ?? "")
+                .map((track) => track.originalUrl ?? track.url ?? "")
                 .filter(Boolean),
             ]);
             setInitialSearches((count) => count + 1);
@@ -720,6 +720,17 @@ export function useTrackAutoload(params: {
   const subRestoreTimerRef = useRef<{ id: number; dueAt: number } | null>(null);
   const [subRestoreTick, setSubRestoreTick] = useState(0);
   const embeddedRestoreRef = useRef<string | null>(null);
+  // A reload of the same address starts with the file's own tracks again. Measured against the
+  // choice made before it, those would count as picked by the viewer.
+  const tracksReloading =
+    snap.status === "loading" && !snap.audioTracks.length && !snap.subtitleTracks.length;
+  useEffect(() => {
+    if (!tracksReloading) return;
+    autoSubIdRef.current = null;
+    autoAudioIdRef.current = null;
+    autoTrackKeyRef.current = null;
+    embeddedRestoreRef.current = null;
+  }, [tracksReloading]);
   useEffect(() => {
     subRestoreWaitRef.current = null;
     subRestoreLogRef.current = null;
@@ -768,12 +779,37 @@ export function useTrackAutoload(params: {
 
     // Let native preload apply embedded selections; fall back to track restoration after the first frame.
     if (!snap.firstFrameReady) return;
+    const scheduleRestoreCheck = (delayMs: number) => {
+      const dueAt = Date.now() + Math.max(0, delayMs);
+      const current = subRestoreTimerRef.current;
+      if (current != null && current.dueAt <= dueAt) return;
+      if (current != null) window.clearTimeout(current.id);
+      const id = window.setTimeout(
+        () => {
+          subRestoreTimerRef.current = null;
+          setSubRestoreTick((tick) => tick + 1);
+        },
+        Math.max(0, delayMs),
+      );
+      subRestoreTimerRef.current = { id, dueAt };
+    };
+
     if (rememberedSession?.subtitle?.external && !remembered.source) {
       const track = selectPlaybackSubtitle(snap.subtitleTracks, rememberedSession.subtitle);
       if (track) {
         if (!track.selected) bridge.setSubtitleTrack(track.id, "restore");
         autoSubIdRef.current = track.id;
-      } else if (snap.firstFrameReady && subRestoreLogRef.current !== "unavailable-subtitle") {
+        subRestoreWaitRef.current = null;
+        return;
+      }
+      // Its download starts with the first frame, so it is lost only once that had its time.
+      const waitKey = `${src.url}|unavailable-subtitle`;
+      if (subRestoreWaitRef.current?.key !== waitKey)
+        subRestoreWaitRef.current = { key: waitKey, startedAt: Date.now() };
+      const waited = Date.now() - subRestoreWaitRef.current.startedAt;
+      if (waited <= 12_000) {
+        scheduleRestoreCheck(12_000 - waited + 1);
+      } else if (subRestoreLogRef.current !== "unavailable-subtitle") {
         subRestoreLogRef.current = "unavailable-subtitle";
         emitListToast(t("The saved subtitle could not be restored. Choose a subtitle."), "error");
       }
@@ -790,20 +826,6 @@ export function useTrackAutoload(params: {
         remembered.release ?? "",
         source,
       ].join("|");
-      const scheduleRestoreCheck = (delayMs: number) => {
-        const dueAt = Date.now() + Math.max(0, delayMs);
-        const current = subRestoreTimerRef.current;
-        if (current != null && current.dueAt <= dueAt) return;
-        if (current != null) window.clearTimeout(current.id);
-        const id = window.setTimeout(
-          () => {
-            subRestoreTimerRef.current = null;
-            setSubRestoreTick((tick) => tick + 1);
-          },
-          Math.max(0, delayMs),
-        );
-        subRestoreTimerRef.current = { id, dueAt };
-      };
       const norm = (v?: string | null) => normalizeLang(v ?? "");
       const bySubId = () =>
         remembered.subId && !rememberedSubtitleIsLocal(remembered)
@@ -963,6 +985,7 @@ export function useTrackAutoload(params: {
       return;
     }
 
+    if (snap.discoveringCaptions) return;
     if (snap.subtitleTracks.length === 0 && !snap.firstFrameReady) return;
     if (embeddedRestoreRef.current === src.url) return;
     const want = rememberedSession?.subtitle
@@ -995,7 +1018,7 @@ export function useTrackAutoload(params: {
     snap.firstFrameReady,
     bridgeRef,
     subRestoreTick,
-    snap.firstFrameReady,
+    snap.discoveringCaptions,
     settings.subsourceApiKey,
     settings.subdlApiKey,
     rememberedSession,
@@ -1006,7 +1029,9 @@ export function useTrackAutoload(params: {
     bridgeRef.current?.setAudioDevice?.(settings.audioDevice);
   }, [engine, settings.audioDevice, bridgeRef]);
   useEffect(() => {
-    const subIdSig = subtitleAutoSelectionSignature(snap.subtitleTracks);
+    const subIdSig =
+      subtitleAutoSelectionSignature(snap.subtitleTracks) +
+      (snap.discoveringCaptions ? "|pending" : "");
     const audioIdSig = JSON.stringify(
       snap.audioTracks.map((track) => [playbackAudioChoice(track), track.label, track.default]),
     );
@@ -1060,6 +1085,7 @@ export function useTrackAutoload(params: {
       // Native preload already selected embedded tracks. Keep late external
       // choices and fallback selection off the first-frame critical path.
       snap.firstFrameReady &&
+      !(settings.preferEmbeddedSubs && snap.discoveringCaptions) &&
       bridgeRef.current?.canAutoSelectSubtitle?.() !== false &&
       !rememberedSubAppliesToStream(
         readRememberedSub(subtitleMediaKey(src.meta.id, src.episode?.season, src.episode?.episode)),
@@ -1125,6 +1151,7 @@ export function useTrackAutoload(params: {
     snap.subtitleTracks,
     snap.rate,
     snap.firstFrameReady,
+    snap.discoveringCaptions,
     settings,
     rememberedAudio,
     rememberedSession,

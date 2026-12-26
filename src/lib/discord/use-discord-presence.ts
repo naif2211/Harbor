@@ -1,4 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { usesAndroidMpv } from "@/lib/platform";
+import { isTauri } from "@tauri-apps/api/core";
 import { useSettings } from "@/lib/settings";
 import { useView, type MetaFilter } from "@/lib/view";
 import { useTogether } from "@/lib/together/provider";
@@ -21,8 +23,21 @@ import {
 } from "./presence";
 import { tmdbFromImdbCached, tmdbIdFromImdb } from "@/lib/providers/tmdb/tmdb-imdb-resolve";
 import { useActivityHint } from "./activity-hint";
+import {
+  discordCardOn,
+  keepDiscordConnected,
+  useHarborAuthor,
+  watchDiscordLink,
+} from "./account-link";
 import { fill, rpcText, screenText, type ScreenKey } from "./phrases";
 import { watchlistHas } from "@/lib/watchlist";
+import {
+  lookupSeasonPoster,
+  registerSeasonPosters,
+  seasonPosterVersion,
+  shownSeason,
+  subscribeSeasonPosters,
+} from "@/lib/season-poster-registry";
 import type { UiLanguage } from "@/lib/i18n/languages";
 import { HARBOR_API_BASE, HARBOR_RELAY_BASE } from "@/lib/config/endpoints";
 
@@ -80,19 +95,31 @@ function imdbUrlFor(id: string | undefined): string | undefined {
   return imdbId ? `https://www.imdb.com/title/${imdbId}/` : undefined;
 }
 
-function metaBrowse(m: Meta, lang: UiLanguage, tmdbId: string | null): BrowsePresence {
+function metaBrowse(
+  m: Meta,
+  lang: UiLanguage,
+  tmdbId: string | null,
+  season?: number,
+): BrowsePresence {
   const L = rpcText(lang);
   const year = typeof m.releaseInfo === "string" ? m.releaseInfo.slice(0, 4) : undefined;
   const type = m.type === "series" ? "Series" : m.type === "movie" ? "Movie" : undefined;
   const state = [year, type].filter(Boolean).join(" · ") || undefined;
+  let largeImage: string | undefined;
+  if (m.type === "series" && season != null) {
+    largeImage =
+      lookupSeasonPoster([m.id, m.imdb_id], season) ??
+      (m.seasonPosters ?? m.app_extras?.seasonPosters)?.[season];
+  }
   return {
     metaId: m.id,
+    metaType: m.type,
     name: m.name,
     details: fill(L.browseTitle, { name: m.name }),
     state,
-    largeImage: m.poster ?? undefined,
+    largeImage: largeImage ?? m.poster ?? undefined,
     largeText: year ? `${m.name} (${year})` : m.name,
-    imdbUrl: imdbUrlFor(m.id),
+    imdbUrl: imdbUrlFor(m.id) ?? imdbUrlFor(m.imdb_id),
     simklUrl: simklUrl(m.id?.startsWith("tt") ? m.id.split(":")[0] : undefined),
     tmdbUrl: tmdbTitleUrl(tmdbId ?? undefined, m.type === "movie" ? "movie" : "tv"),
     rating: m.imdbRating,
@@ -100,20 +127,40 @@ function metaBrowse(m: Meta, lang: UiLanguage, tmdbId: string | null): BrowsePre
   };
 }
 
-function pickerBrowse(m: Meta, lang: UiLanguage, tmdbId: string | null): BrowsePresence {
+function pickerBrowse(
+  m: Meta,
+  lang: UiLanguage,
+  tmdbId: string | null,
+  activeSeason?: number,
+): BrowsePresence {
   const year = typeof m.releaseInfo === "string" ? m.releaseInfo.slice(0, 4) : undefined;
+  let largeImage: string | undefined;
+  if (m.type === "series" && activeSeason != null) {
+    largeImage =
+      lookupSeasonPoster([m.id, m.imdb_id], activeSeason) ??
+      (m.seasonPosters ?? m.app_extras?.seasonPosters)?.[activeSeason];
+  }
   return {
     metaId: m.id,
+    metaType: m.type,
     name: m.name,
     details: fill(rpcText(lang).picking, { name: m.name }),
-    largeImage: m.poster ?? undefined,
+    largeImage: largeImage ?? m.poster ?? undefined,
     largeText: year ? `${m.name} (${year})` : m.name,
-    imdbUrl: imdbUrlFor(m.id),
+    imdbUrl: imdbUrlFor(m.id) ?? imdbUrlFor(m.imdb_id),
     simklUrl: simklUrl(m.id?.startsWith("tt") ? m.id.split(":")[0] : undefined),
     tmdbUrl: tmdbTitleUrl(tmdbId ?? undefined, m.type === "movie" ? "movie" : "tv"),
     rating: m.imdbRating,
     inWishlist: watchlistHas(m.id),
   };
+}
+
+function seasonKeyForMeta(
+  m: Meta | undefined,
+  activeSeason: number | undefined,
+): number | undefined {
+  if (m?.type !== "series" || activeSeason == null || activeSeason < 1) return undefined;
+  return activeSeason;
 }
 
 function filterBrowse(f: MetaFilter, lang: UiLanguage): BrowsePresence {
@@ -139,9 +186,18 @@ function personBrowse(name: string, profilePath: string | null, lang: UiLanguage
 
 export function useDiscordPresence(): void {
   const { settings } = useSettings();
+  const author = useHarborAuthor();
+  const cardOn = discordCardOn(settings, author);
+  const accountId = author?.id;
+  const linked = !!author?.discordPresence;
   const { topKind, service, meta, picker, awardType, animeAwardSource, filter, personId } =
     useView();
   const hint = useActivityHint();
+  const posterVersion = useSyncExternalStore(
+    subscribeSeasonPosters,
+    seasonPosterVersion,
+    seasonPosterVersion,
+  );
   const manga = useSyncExternalStore(subscribeMangaReading, getMangaReading, getMangaReading);
   const { snapshot } = useTogether();
   const relayUrl = settings.togetherRelayUrl;
@@ -150,11 +206,19 @@ export function useDiscordPresence(): void {
   const [tmdbId, setTmdbId] = useState<string | null>(null);
   const browseMeta = meta ?? picker?.meta;
   const browseMetaId = browseMeta?.id ?? "";
-
   const browseMetaType = browseMeta?.type;
+  const browseActiveSeason = seasonKeyForMeta(browseMeta, shownSeason(browseMeta?.id));
 
-  const browseCardOn =
-    settings.discordRichPresence && settings.discordShowWhenBrowsing && !settings.discordHideTitle;
+  // Keep the shared season poster map fed from whatever title is on screen.
+  useEffect(() => {
+    if (!browseMeta) return;
+    registerSeasonPosters(
+      [browseMeta.id, browseMeta.imdb_id],
+      browseMeta.seasonPosters ?? browseMeta.app_extras?.seasonPosters,
+    );
+  }, [browseMeta]);
+
+  const browseCardOn = cardOn && settings.discordShowWhenBrowsing && !settings.discordHideTitle;
 
   // A TMDB button on a browsed title needs that title's TMDB id.
   useEffect(() => {
@@ -187,7 +251,8 @@ export function useDiscordPresence(): void {
 
   useEffect(() => {
     configureDiscord({
-      enabled: settings.discordRichPresence,
+      android: usesAndroidMpv(),
+      enabled: cardOn,
       hideTitle: settings.discordHideTitle,
       showWhenPaused: settings.discordShowWhenPaused,
       showWhenBrowsing: settings.discordShowWhenBrowsing,
@@ -208,7 +273,7 @@ export function useDiscordPresence(): void {
       showWishlist: settings.discordShowWishlist,
     });
   }, [
-    settings.discordRichPresence,
+    cardOn,
     settings.discordHideTitle,
     settings.discordShowWhenPaused,
     settings.discordShowWhenBrowsing,
@@ -230,6 +295,14 @@ export function useDiscordPresence(): void {
     settings.discordShowWishlist,
   ]);
 
+  useEffect(() => {
+    if (isTauri() && cardOn && linked && accountId) return keepDiscordConnected();
+  }, [cardOn, linked, accountId]);
+
+  useEffect(() => {
+    if (isTauri() && accountId && !linked) return watchDiscordLink();
+  }, [linked, accountId]);
+
   useEffect(() => startMusicPresence(), []);
 
   useEffect(() => {
@@ -248,11 +321,13 @@ export function useDiscordPresence(): void {
       return;
     }
     if (topKind === "meta" && meta) {
-      setBrowsePresence(metaBrowse(meta, lang, tmdbId));
+      setBrowsePresence(metaBrowse(meta, lang, tmdbId, browseActiveSeason));
       return;
     }
     if (topKind === "picker" && picker?.meta) {
-      setBrowsePresence(pickerBrowse(picker.meta, lang, tmdbId));
+      const pickerSeason =
+        picker.episode?.season ?? picker.seasonEpisodes?.[0]?.season ?? shownSeason(picker.meta.id);
+      setBrowsePresence(pickerBrowse(picker.meta, lang, tmdbId, pickerSeason));
       return;
     }
     if (topKind === "service" && service) {
@@ -319,6 +394,8 @@ export function useDiscordPresence(): void {
     launched,
     lang,
     tmdbId,
+    browseActiveSeason,
+    posterVersion,
   ]);
 
   useEffect(() => {

@@ -848,7 +848,6 @@ const settings: Record<string, string> = {
     "Dùng ảnh hồ sơ AniList làm ảnh đại diện Harbor của bạn.",
   "Disconnect from AniList": "Ngắt kết nối AniList",
   "Discord webhook URL": "URL webhook Discord",
-  Sources: "Nguồn",
   "Pick which calendars feed your webhook. Items are deduped across sources before sending.":
     "Chọn lịch dùng để cung cấp dữ liệu cho webhook. Các mục trùng lặp giữa các nguồn sẽ được loại bỏ trước khi gửi.",
   "Filter by media type after the sources merge. Leave them all on to send everything.":
@@ -1189,7 +1188,6 @@ const settings: Record<string, string> = {
   "Come back here and hit {b1}. The Hello World can stay where it is. It's free and harmless.":
     "Quay lại đây và nhấn {b1}. Có thể giữ nguyên Hello World. Mục này miễn phí và không gây ảnh hưởng.",
   "Reset all ({count})": "Đặt lại tất cả ({count})",
-  Player: "Trình phát",
   "Inside the playback view.": "Trong giao diện phát.",
   Other: "Khác",
   Navigation: "Điều hướng",
@@ -1358,7 +1356,6 @@ const settings: Record<string, string> = {
   "Tracked people": "Người đang theo dõi",
   "Any genre": "Bất kỳ thể loại nào",
   "Any streamer": "Bất kỳ dịch vụ phát trực tuyến nào",
-  "Any country": "Bất kỳ quốc gia nào",
   "Trakt anticipated": "Được mong đợi trên Trakt",
   "Your Trakt watchlist": "Danh sách xem Trakt của bạn",
   "Live TV": "TV trực tiếp",
@@ -1448,7 +1445,6 @@ const settings: Record<string, string> = {
   "Relay is up to date": "Relay đã được cập nhật",
   "Relay needs update": "Relay cần cập nhật",
   "Relay not reachable": "Không thể kết nối với relay",
-  "Checking…": "Đang kiểm tra…",
   "Check relay": "Kiểm tra relay",
   "Relay test passed": "Kiểm tra relay thành công",
   "Scans your Stremio library and rewrites any item whose shape doesn't match Stremio's exact schema. Safe to run anytime; only items that need fixing get touched.":
@@ -1705,6 +1701,8 @@ const settings: Record<string, string> = {
   "Saved {when} from Harbor {app}.": "Đã lưu vào {when} từ Harbor {app}.",
   "Restoring...": "Đang khôi phục...",
   "Restore and reload": "Khôi phục và tải lại",
+  "Your logins for Harbor, Nuvio, trackers, music and media servers, and your API and debrid keys.":
+    "Thông tin đăng nhập Harbor, Nuvio, dịch vụ theo dõi, nhạc và máy chủ phương tiện, cùng khóa API và debrid của bạn.",
   "Xtream credentials were left out of this backup.":
     "Thông tin đăng nhập Xtream không được đưa vào bản sao lưu này.",
   "Get beta updates": "Nhận bản cập nhật beta",
@@ -1732,8 +1730,8 @@ const settings: Record<string, string> = {
   "Show what you are listening to": "Hiển thị bài bạn đang nghe",
   "Share the track, artist and album art while music plays, with a Listen in Harbor button.":
     "Chia sẻ bài hát, nghệ sĩ và ảnh bìa album khi nhạc đang phát, kèm nút «Listen in Harbor».",
-  "Display what you are watching on your Discord profile, with the show poster and a live progress bar. Requires the Discord desktop app to be running.":
-    "Hiển thị nội dung bạn đang xem trên hồ sơ Discord, kèm áp phích và thanh tiến trình trực tiếp. Yêu cầu ứng dụng Discord trên máy tính đang chạy.",
+  "Display what you are watching on your Discord profile, with the show poster and a live progress bar. Needs the Discord app open on this computer, or a linked Discord account.":
+    "Hiển thị nội dung bạn đang xem trên hồ sơ Discord, kèm áp phích và thanh tiến trình trực tiếp. Cần mở ứng dụng Discord trên máy tính này hoặc có tài khoản Discord đã liên kết.",
   "Hide the title": "Ẩn tiêu đề",
   "Show 'Watching something' with no show name or poster.":
     "Hiển thị 'Đang xem nội dung nào đó' mà không có tên phim hay áp phích.",
@@ -1773,7 +1771,6 @@ const settings: Record<string, string> = {
   "Repair library": "Sửa chữa thư viện",
   "Sign in to Stremio first. The repair scans only the active profile's library.":
     "Trước tiên, hãy đăng nhập Stremio. Tính năng sửa chữa chỉ quét thư viện của hồ sơ đang hoạt động.",
-  "Failed: {error}": "Không thành công: {error}",
   "Library is empty. Nothing to repair.": "Thư viện trống. Không có gì cần sửa chữa.",
   "{repaired} fixed, {clean} already clean": "Đã sửa {repaired}, {clean} mục không có lỗi",
   ", {n} unrepairable": ", không thể sửa {n} mục",
@@ -2080,9 +2077,6 @@ const settings: Record<string, string> = {
     "Vui lòng thêm khóa API TMDB trong phần cài đặt Thư viện & Siêu dữ liệu để xem thư mục này.",
   OK: "OK",
   "Loading...": "Đang tải...",
-  "Bring your Letterboxd watchlist, diary, liked films and lists into Harbor via the Stremboxd bridge.":
-    "Đưa danh sách xem, nhật ký, phim đã thích và các danh sách trên Letterboxd vào Harbor qua cầu nối Stremboxd.",
-  "Enable Letterboxd integration": "Bật tích hợp Letterboxd",
   "Shows your Letterboxd catalogs on the home page and a Letterboxd panel on film pages.":
     "Hiển thị các danh mục Letterboxd trên trang chủ và bảng Letterboxd trên trang phim.",
   Mode: "Chế độ",
@@ -2093,34 +2087,19 @@ const settings: Record<string, string> = {
   "Full mode signs in with your Letterboxd password to also unlock your diary, friends activity and your personal ratings. Your password is sent only to Stremboxd to obtain a token — Harbor never stores it.":
     "Chế độ đầy đủ đăng nhập bằng mật khẩu Letterboxd để mở khóa thêm nhật ký, hoạt động của bạn bè và điểm đánh giá cá nhân. Mật khẩu chỉ được gửi đến Stremboxd để lấy mã thông báo - Harbor không bao giờ lưu mật khẩu.",
   "Letterboxd username": "Tên người dùng Letterboxd",
-  "Letterboxd password": "Mật khẩu Letterboxd",
-  "Your Letterboxd password": "Mật khẩu Letterboxd của bạn",
-  "Two-factor authentication code": "Mã xác thực hai yếu tố",
-  "Connect / Verify": "Kết nối / Xác minh",
-  "Verify & connect": "Xác minh và kết nối",
-  "About Stremboxd": "Giới thiệu về Stremboxd",
   "Connected — {n} catalogs available": "Đã kết nối - có {n} danh mục",
   "Full mode — diary, friends & ratings enabled":
     "Chế độ đầy đủ - đã bật nhật ký, bạn bè và điểm đánh giá",
-  "Catalogs to show": "Danh mục hiển thị",
   "Custom lists": "Danh sách tùy chỉnh",
   "Remove list": "Xóa danh sách",
-  "letterboxd.com/username/list/slug": "letterboxd.com/username/list/slug",
-  "Show my rating on movie posters": "Hiển thị điểm đánh giá của tôi trên áp phích phim",
   "Overlays your Letterboxd rating on catalog posters (when available).":
     "Hiển thị điểm đánh giá Letterboxd của bạn trên áp phích trong danh mục (khi có).",
   "Blur reviews by default": "Mặc định làm mờ bài đánh giá",
   "Reviews on film pages are blurred until you reveal them.":
     "Bài đánh giá trên trang phim sẽ được làm mờ cho đến khi bạn hiển thị.",
-  "Hidden catalogs": "Danh mục ẩn",
   Watchlist: "Danh sách xem",
   Diary: "Nhật ký",
-  "Liked Films": "Phim đã thích",
   Friends: "Bạn bè",
-  "Recommended for You": "Đề xuất cho bạn",
-  "Popular This Week": "Phổ biến tuần này",
-  "Top 250": "Top 250",
-  "Could not resolve that Letterboxd list URL.": "Không thể nhận dạng URL danh sách Letterboxd đó.",
   "Choose an avatar": "Chọn ảnh đại diện",
   "{n} avatars across film, TV, and anime.": "{n} ảnh đại diện từ phim điện ảnh, phim bộ và anime.",
   "Rights and usage": "Quyền và cách sử dụng",

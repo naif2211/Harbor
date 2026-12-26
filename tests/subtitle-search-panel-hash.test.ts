@@ -67,6 +67,7 @@ async function panel() {
     "@/lib/settings": { useSettings: () => ({ settings }) },
     "@/lib/i18n": { useT: () => (message: string) => message },
     "./subtitle-context-store": contextStore,
+    "../menu-keys": { PlayerMenuKeys: none },
     "./utils": { isVeryNewRelease: () => false },
     "./search-results": {
       FilterChip: none,

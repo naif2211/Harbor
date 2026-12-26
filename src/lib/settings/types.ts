@@ -66,18 +66,11 @@ export type SecondaryProfilePrivileges = {
 
 export type ContentCategory = "anime" | "sports" | "adult";
 
-export type ContentFilters = Record<ContentCategory, boolean>;
+export type ContentFilters = Record<ContentCategory, boolean> & { unifiedAdult?: boolean };
 
 export type LetterboxdSettings = {
   enabled: boolean;
-  mode: "public" | "full";
   username: string;
-  encodedConfig: string;
-  selectedCatalogs: string[];
-  hiddenCatalogs: string[];
-  catalogOrder: string[];
-  showRatingsOnPosters: boolean;
-  listRefs: Array<{ id: string; name: string; owner?: string; filmCount?: number }>;
 };
 
 export interface SimklGranularFilters {
@@ -165,6 +158,8 @@ export type Settings = {
   playerVolumeSfx: boolean;
   blurComments: boolean;
   blurEpisodes: boolean;
+  /** Whether the keys for artwork, ratings and subtitles follow the Harbor account. */
+  syncApiKeys: boolean;
   tmdbKey: string;
   omdbKey: string;
   rpdbKey: string;
@@ -237,6 +232,7 @@ export type Settings = {
   harborCursorScale: number;
   serveWebUi: boolean;
   remoteControlEnabled: boolean;
+  androidBackground: boolean;
   controllerSupportEnabled: boolean;
   controllerBackgroundInput: boolean;
   controllerDeadzone: number;
@@ -326,10 +322,6 @@ export type Settings = {
   malCountRewatches: boolean;
   anilistBlurComments: boolean;
   showAnilistComments: boolean;
-  useAnilistAvatar: boolean;
-  useTraktAvatar: boolean;
-  useSimklAvatar: boolean;
-  useMalAvatar: boolean;
   traktClientId: string;
   traktClientSecret: string;
   traktAccessToken: string | null;
@@ -337,7 +329,6 @@ export type Settings = {
   traktExpiresAt: number;
   traktUsername: string | null;
   streaming: Record<StreamingService, boolean>;
-  showAdultAddons: boolean;
   togetherRelayUrl: string;
   togetherCfToken: string;
   togetherCfAccountId: string;
@@ -355,6 +346,8 @@ export type Settings = {
   togetherDropPolicy: "keep-playing" | "auto" | "always";
   togetherChatHistoryOpen: boolean;
   discordRichPresence: boolean;
+  /** Switched off by hand, so a linked Discord account does not switch the card on. */
+  discordPresenceOff: boolean;
   discordHideTitle: boolean;
   discordShowWhenPaused: boolean;
   discordShowWhenBrowsing: boolean;
@@ -363,13 +356,13 @@ export type Settings = {
   discordShowPartyJoin: boolean;
   discordMusicPresence: boolean;
   discordHideMusicWhenPaused: boolean;
-  /** Add the Harbor website button to the Discord card. */
+  /** Add the Get Harbor button to the Discord card. */
   discordShowWebsiteButton: boolean;
   /** Site the Discord card's buttons open. */
-  discordLinkSite: "imdb" | "simkl" | "tmdb";
-  /** Add the "View on IMDb" / "View on SIMKL" button. */
+  discordLinkSite: import("@/lib/discord/title-profiles").DiscordLinkSite;
+  /** Add the title link button. */
   discordShowLinkButton: boolean;
-  /** Add the "View Episode on IMDb" / "View Episode on SIMKL" button. */
+  /** Add the episode link button. */
   discordShowEpisodeLinkButton: boolean;
   /** Show the episode description on the Discord card. */
   discordShowDescription: boolean;
@@ -411,6 +404,7 @@ export type Settings = {
   /** Last explicit switch-on time; allows retrying a manually canceled episode. */
   autoPreDownloadNextEpisodeEnabledAt: number;
   playerHdrToSdr: boolean;
+  _phoneHdrV1?: boolean;
   playerLinuxEmbeddedHdr: boolean;
   playerRtxHdr: boolean;
   playerRtxVsr: boolean;
@@ -516,6 +510,7 @@ export type Settings = {
   subSecondaryPlacement: "top" | "bottom";
   subSecondaryScale: number;
   subtitleAutoSync: boolean;
+  _autoSyncOnV1: boolean;
   autoSyncApplyStructural: boolean;
   autoSyncDrift: boolean;
   subtitleAutoSyncAsr: boolean;
@@ -596,6 +591,7 @@ export type Settings = {
   playerD3d11Flip: boolean;
   /** One-time reset of the old default-on compatibility mode. */
   _lineFreeOptInV1: boolean;
+  _networkSwitchesV1: boolean;
   mpvExtraOptions: string;
   mpvInputConf: string;
   customGlslShaders: CustomFileItem[];
@@ -629,7 +625,6 @@ export type Settings = {
   speedDownStep: number;
   speedUpStep: number;
   shareWatchPresence: boolean;
-  playerHdrOpaqueWindow: boolean;
   playerEscExitsFullscreen: boolean;
   playerConfirmLeave: boolean;
   tvNavigation: boolean;
@@ -654,14 +649,6 @@ export type Settings = {
    * every desktop window a crop margin it never had.
    */
   bigPictureOverscan: number | null;
-  playerHdrStage: "auto" | "off" | "always";
-  /**
-   * Windows: the HDR choice "Automatic, match the display". True HDR while
-   * the display the video is on has HDR turned on, tone mapping while it has
-   * not. Only counts with playerHdrToSdr and playerHdrOpaqueWindow off; see
-   * src/lib/player/hdr-mode.ts.
-   */
-  playerHdrAuto: boolean;
   opensubtitlesApiKey: string;
   wyzieApiKey: string;
   theIntroDbKey: string;
@@ -713,6 +700,8 @@ export type Settings = {
   /** Dismissing a CW card also deletes its saved playback progress on connected providers. */
   cwClearProviderProgress: boolean;
   showPlaylistsTab: boolean;
+  /** Section ids for the phone bar and then its More menu. Empty keeps the default bar. */
+  phoneNavOrder: string[];
   skipProfileScreen: boolean;
   profilePromptInterval: "launch" | "15m" | "30m" | "never";
   defaultProfileId: string;
@@ -964,6 +953,14 @@ export type Settings = {
   iptvForceProxy: boolean;
   iptvEpgOffsetHours: number;
   sidebarCollapsed: boolean;
+  /** The Harbor theme's side menu stays open beside the page. Its own setting: see useSidebarRoom. */
+  harborMenuPinned: boolean;
+  /** The user has seen that menu slide in: see useMenuHello. */
+  harborMenuKnown: boolean;
+  /** The card about the new look got its answer, or setup showed the look: see newLookCard. */
+  newLookAnswered: boolean;
+  /** The look that was on before one tried the new one, until one keeps that or goes back. */
+  lookBeforeTrying: ThemeSettings["preset"] | null;
   showQuickGameLibrary: boolean;
   gamesOpenInLibrary: boolean;
   wrappedButton: boolean;
@@ -980,6 +977,8 @@ export type Settings = {
   pauseListStatusOnPause: boolean;
   translateTitles: boolean;
   translateDescriptions: boolean;
+  /** Machine-translate titles and descriptions that have no translation. */
+  translateMissingText: boolean;
   letterboxd: LetterboxdSettings;
   adSkipEnabled: boolean;
   adReportAlwaysShow: boolean;

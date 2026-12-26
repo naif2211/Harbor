@@ -61,6 +61,8 @@ export type PlayerStatus = "idle" | "loading" | "ready" | "playing" | "paused" |
 export type PlayerSeekPrecision = "exact" | "keyframes";
 
 export type PlayerSnapshot = {
+  /** Present only for sources the HTML5 bridge can send to a processor. */
+  processor?: { hostId?: string; hevc: boolean; rtx: boolean };
   status: PlayerStatus;
   positionSec: number;
   durationSec: number;
@@ -72,6 +74,8 @@ export type PlayerSnapshot = {
   rate: number;
   audioTracks: TrackInfo[];
   subtitleTracks: TrackInfo[];
+  discoveringCaptions?: boolean;
+  pictureSubtitlesOnly?: boolean;
   chapters: Chapter[];
   subDelaySec: number;
   audioDelaySec: number;
@@ -89,10 +93,15 @@ export type PlayerSnapshot = {
   hdrGamma: string;
   errorMessage: string | null;
   errorCode: "decode" | "codec" | "network" | "source" | "unknown" | null;
+  /** What the server answered when the link failed; absent when it said nothing. */
+  errorHttpStatus?: number | null;
+  /** The link opened, but what came was no video: a web page, a text, an empty file. */
+  errorNoVideo?: boolean;
   noAudio?: boolean;
 };
 
 export type PlayerSource = {
+  reconnect?: boolean;
   selectInitialTracks?: (
     audio: TrackInfo[],
     subtitles: TrackInfo[],
@@ -150,7 +159,10 @@ export type PlayerBridge = {
    */
   setSyncRateFactor?: (factor: number) => void;
   setAudioTrack: (id: string) => void;
-  setSubtitleTrack: (id: string | null, origin?: SubtitleSelectionOrigin) => void;
+  setSubtitleTrack: (
+    id: string | null,
+    origin?: SubtitleSelectionOrigin,
+  ) => void | Promise<boolean>;
   canAutoSelectSubtitle?: () => boolean;
   setSecondarySubtitleTrack: (id: string | null) => void;
   setSubVisible: (on: boolean) => void;

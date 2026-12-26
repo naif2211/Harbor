@@ -1,10 +1,27 @@
+import discoverWords from "./ja/discover-words";
+import playerWords from "./ja/player-words";
+import pickerWords from "./ja/picker-words";
+import sourceFailure from "./ja/source-failure";
+import interfaceFill from "./ja/interface-fill";
+import interfaceFill2 from "./ja/interface-fill-2";
+import accountSync from "./ja/account-sync";
+import letterboxd from "./ja/letterboxd";
+import profilePrivacy from "./ja/profile-privacy";
 import readerTools from "./ja/reader-tools";
 import seekSteps from "./ja/seek-steps";
+import searchShortcuts from "./ja/search-shortcuts";
+import torboxLibrary from "./ja/torbox-library";
+import noSources from "./ja/no-sources";
+import libraryDetails from "./ja/library-details";
 import episodeHeatmap from "./ja/episode-heatmap";
 import screensaver from "./ja/screensaver";
 import reviews from "./ja/reviews";
+import personWords from "./ja/person-words";
+import simklRemoval from "./ja/simkl-removal";
+import listRemoval from "./ja/list-removal";
 import playOrders from "./ja/play-orders";
 import pickerModern from "./ja/picker-modern";
+import androidConnect from "./ja/android-connect";
 import hdrAuto from "./ja/hdr-auto";
 import gameRomLibrary from "./ja/game-rom-library";
 import gameNotes from "./ja/game-notes";
@@ -194,6 +211,10 @@ const ja: Record<string, string> = {
     "再生開始時に年齢区分と内容に関する注意を表示します。",
   ...gameCommunity,
   ...episodeHeatmap,
+  ...searchShortcuts,
+  ...torboxLibrary,
+  ...noSources,
+  ...libraryDetails,
   ...screensaver,
   ...gamePokemon,
   ...torrentDialog,
@@ -210,7 +231,6 @@ const ja: Record<string, string> = {
   Translations: "翻訳",
   "Translating…": "翻訳中…",
   "Showing {lang}": "{lang}を表示中",
-  "Show all": "すべて表示",
   "games.download.speed.title": "ダウンロード速度",
   "games.download.speed.note":
     "このプロフィールの直接ダウンロードとトレント全体で共有されます。個別のトレントには、これより低い制限を設定できます。",
@@ -481,7 +501,11 @@ const ja: Record<string, string> = {
   ...playOrders,
   ...pickerModern,
   ...hdrAuto,
+  ...androidConnect,
   ...reviews,
+  ...personWords,
+  ...simklRemoval,
+  ...listRemoval,
   ...queueBasket,
   ...smartPicture,
   ...liveWeb,
@@ -543,9 +567,22 @@ const ja: Record<string, string> = {
     "Refract はウォッチリストの変更を確認できませんでした。再試行してください。",
   "Refract HTTP {status}": "Refract HTTP {status}",
   ...readerTools,
+  ...themeHarbor,
+  ...discoverWords,
+  ...playerWords,
+  ...pickerWords,
+  ...awardWords,
+  ...sourceFailure,
+  ...profilePrivacy,
+  ...letterboxd,
+  ...accountSync,
+  ...interfaceFill,
+  ...interfaceFill2,
 };
 
 export default ja;
 import videoCast from "./ja/video-cast";
 import castStudio from "./ja/cast-studio";
 import externalAudio from "./ja/external-audio";
+import themeHarbor from "./ja/theme-harbor";
+import awardWords from "./ja/award-words";

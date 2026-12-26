@@ -1,4 +1,12 @@
 const settingsRefinements: Record<string, string> = {
+  "View on Harbor": "عرض على Harbor",
+  "View Episode on Harbor": "عرض الحلقة على Harbor",
+  "Answer three questions to turn off the adult content filter.":
+    "أجب عن ثلاثة أسئلة لإيقاف فلتر المحتوى للبالغين.",
+  "Hides adult content and prevents adult addons and plugins from running. On by default.":
+    "يخفي المحتوى المخصّص للبالغين ويمنع تشغيل الإضافات والمكوّنات الإضافية المخصّصة لهم. هذا الخيار مفعّل تلقائيًا.",
+  "Turn off Hide adult content in Settings to install this addon.":
+    "لتثبيت هذه الإضافة، أوقف خيار «إخفاء المحتوى للبالغين» في الإعدادات.",
   "Lock controls": "قفل عناصر التحكم",
   "Change these in Settings.": "يمكنك تغيير ذلك من الإعدادات.",
   "Hide shortcut in tooltip": "إخفاء الاختصار في التلميح",
@@ -436,7 +444,8 @@ const settingsRefinements: Record<string, string> = {
   "Play a trailer in the featured area after a short pause.":
     "شغّل مقطعًا دعائيًا في المنطقة المميّزة بعد انتظار قصير.",
   "Play preview": "تشغيل المعاينة",
-  "Playback and navigation preferences stay as they are.": "تبقى تفضيلات التشغيل والتنقل كما هي.",
+  "settings.hotkeys.resetEffects":
+    "ستعود الاختصارات إلى إعداداتها الافتراضية، وستظهر الاختصارات المخفية مجددًا في تلميحات الأدوات المفعّلة.",
   "Playback buffering": "التخزين المؤقت للتشغيل",
   "Playback controls": "عناصر التحكم بالتشغيل",
   "Please check the details you entered and try again.":
@@ -692,6 +701,9 @@ const settingsRefinements: Record<string, string> = {
   "Unknown sizes still match. Leave blank or enter 0 for any.":
     "تُقبل الأحجام غير المعروفة أيضًا. اتركه فارغًا أو أدخل 0 لقبول أي حجم.",
   "Unrecognized file.": "ملف غير معروف.",
+  "Translate missing text": "ترجمة النصوص الناقصة",
+  "When TMDB has no translation, machine-translate titles and descriptions into the language above. Harbor sends that text to your AI Search provider, or to Google Translate without a key.":
+    "عندما لا تتوفر ترجمة في TMDB، تُترجَم العناوين والأوصاف آليًا إلى اللغة أعلاه. يرسل Harbor هذا النص إلى مزوّد البحث بالذكاء الاصطناعي لديك، أو إلى ترجمة Google عند عدم وجود مفتاح.",
   "Untranslated text stays in English. Choose a language, then select Apply and reload.":
     "يبقى النص غير المترجم باللغة الإنجليزية. اختر لغة، ثم اختر تطبيق وإعادة التحميل.",
   "Unwatched episodes": "الحلقات غير المشاهدة",
@@ -751,8 +763,8 @@ const settingsRefinements: Record<string, string> = {
   "Your session expired. Sign in again.": "انتهت صلاحية جلستك. سجّل الدخول مجددًا.",
   "Your sign-in, the services that track what you watch, and your relay.":
     "تسجيل دخولك وخدمات تتبّع مشاهداتك ومرحل الاتصال الخاص بك.",
-  "Your {n} custom shortcuts will return to their defaults.":
-    "ستعود اختصاراتك المخصصة وعددها {n} إلى إعداداتها الافتراضية.",
+  "settings.hotkeys.resetCounts":
+    "الاختصارات المخصّصة ({bindings}) · تلميحات الاختصارات المخفية ({hints})",
   code: "الكود",
   "each poster": "كل ملصق",
   "on hover": "عند تمرير المؤشر",
@@ -858,6 +870,12 @@ const settingsRefinements: Record<string, string> = {
   "These computers paired with this Harbor and can send it titles with Play on.":
     "اقترنت هذه الحواسيب مع Harbor هذا ويمكنها إرسال عناوين إليه عبر Play on.",
   "No computer has paired with this Harbor yet.": "لم يقترن أي حاسوب مع Harbor هذا بعد.",
+  "Review theme script": "مراجعة البرنامج النصي للمظهر",
+  "{name} includes JavaScript.": "يتضمن {name} كود JavaScript.",
+  "Import with script off": "استيراد مع تعطيل البرنامج النصي",
+  "Import and run script": "استيراد وتشغيل البرنامج النصي",
+  "Harbor blocked this script because the theme contains unsafe code.":
+    "حظر Harbor هذا البرنامج النصي لأن المظهر يحتوي على كود غير آمن.",
   "This theme's script is turned off": "البرنامج النصي لهذا المظهر متوقف",
   "This theme's script is running": "البرنامج النصي لهذا المظهر يعمل",
   "Theme scripts get full access to Harbor and your files. Only run a script from a theme you trust.":
@@ -908,8 +926,8 @@ const settingsRefinements: Record<string, string> = {
   "Open Harbor's error page with a sample error, to check how it looks.":
     "فتح صفحة الخطأ في Harbor مع خطأ تجريبي للتحقق من شكلها.",
   "Jump through video 0-9": "التنقل في الفيديو 0-9",
-  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want, or Delete to turn it off.":
-    "اضغط 0-9 للانتقال إلى ذلك العُشر من الفيديو (0 هو البداية و5 المنتصف). عند تغييره، اضغط أي رقم مع المفتاح المساعد الذي تريده، أو Delete لإيقافه.",
+  "Press 0-9 to jump to that tenth of the video (0 is the start, 5 the middle). When changing it, press any digit with the modifier you want.":
+    "اضغط 0-9 للانتقال إلى ذلك العُشر من الفيديو (0 هو البداية و5 المنتصف). عند تغييره، اضغط أي رقم مع المفتاح المساعد الذي تريده.",
   "Write a chat message": "كتابة رسالة دردشة",
   "Open the watch-party chat box (in a Together room).":
     "فتح مربع دردشة جلسة المشاهدة الجماعية (في غرفة Together).",
@@ -979,6 +997,16 @@ const settingsRefinements: Record<string, string> = {
   "Open the layout editor over the video, without leaving playback.":
     "يفتح محرر التخطيط فوق الفيديو دون مغادرة التشغيل.",
   Example: "مثال",
+  "Sign in to your Harbor account to link Discord once for all your devices.":
+    "سجّل الدخول إلى حسابك على Harbor لربط Discord مرة واحدة لكل أجهزتك.",
+  "Approve Harbor on the Discord page that opened. If it asks for a code, enter this one:":
+    "اسمح لـ Harbor في صفحة Discord التي فُتحت. إذا طُلب رمز، فأدخل هذا:",
+  "Discord didn't link. Try again.": "لم يتم ربط Discord. حاول مرة أخرى.",
+  "Link Discord once and it works on every device signed in to your Harbor account. Harbor's server keeps the permission, encrypted, until you unlink.":
+    "اربط Discord مرة واحدة ليعمل على كل جهاز مسجّل الدخول إلى حسابك على Harbor. يحتفظ خادم Harbor بالإذن مشفّرًا حتى تلغي الربط.",
+  "Open Discord": "فتح Discord",
+  "Scan this with your phone, or open the address and enter the code.":
+    "امسح هذا بهاتفك، أو افتح العنوان وأدخل الرمز.",
 };
 
 export default settingsRefinements;

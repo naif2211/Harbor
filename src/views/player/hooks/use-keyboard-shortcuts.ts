@@ -29,8 +29,9 @@ import { dismissChatHistory } from "@/lib/together/chat-history-dismiss";
 import type { ActionFeedback } from "@/components/player/action-indicator";
 import { fmtTime } from "@/components/player/transport/transport-utils";
 import { useT } from "@/lib/i18n";
-import { flashJumpMarks } from "@/lib/player/jump-marks";
+import { flashJumpMarks, jumpTargets } from "@/lib/player/jump-marks";
 import { subtitleTrackLanguageLabel } from "@/lib/subtitles/track-label";
+import type { SourceError } from "./use-auto-retry";
 
 type InputConfBinding = {
   key: string;
@@ -213,6 +214,7 @@ export function useKeyboardShortcuts(params: {
   drawMode: boolean;
   setDrawMode: (v: boolean) => void;
   closePlayer: () => void;
+  sourceError?: SourceError | null;
   returnToPreview?: () => void;
   playPauseToggle: () => void;
   seekStep: (delta: number) => void;
@@ -271,6 +273,7 @@ export function useKeyboardShortcuts(params: {
     drawMode,
     setDrawMode,
     closePlayer,
+    sourceError,
     returnToPreview,
     playPauseToggle,
     seekStep,
@@ -499,6 +502,9 @@ export function useKeyboardShortcuts(params: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.key.startsWith("Media") && !isPlayerHotkeyTarget(e)) return;
+      const match = createHotkeyMatcher(e, overrides, "Player");
+      // Even a remapped close key must leave native button activation to the dialog.
+      if (sourceError && (e.key === "Enter" || e.key === " " || !match("playerClose"))) return;
       if (isPlayerInteractionLocked()) {
         if (e.cancelable) e.preventDefault();
         return;
@@ -545,7 +551,6 @@ export function useKeyboardShortcuts(params: {
         }
       }
 
-      const match = createHotkeyMatcher(e, overrides, "Player");
       // The panel is modal even when focus has drifted out of it: only the two
       // bindings that dismiss it reach the player while it is open.
       if (showShortcuts) {
@@ -556,7 +561,7 @@ export function useKeyboardShortcuts(params: {
         return;
       }
 
-      if (bridgeRef.current?.capabilities().engine === "mpv") {
+      if (!sourceError && bridgeRef.current?.capabilities().engine === "mpv") {
         const mpvKey = eventToMpvKey(e);
         const matchedBinding =
           inputConfMapRef.current.get(mpvKey) ?? scriptBindingsRef.current.get(mpvKey);
@@ -672,7 +677,7 @@ export function useKeyboardShortcuts(params: {
             await exitAnyFullscreen();
             return;
           }
-          if (settings.playerConfirmLeave) {
+          if (settings.playerConfirmLeave && (!sourceError || sourceError.brokeOff)) {
             openLeaveConfirm((remember) => {
               if (remember) update({ playerConfirmLeave: false });
               closePlayer();
@@ -685,7 +690,7 @@ export function useKeyboardShortcuts(params: {
       }
       if (match("playerPip")) {
         e.preventDefault();
-        togglePip?.();
+        if (!e.repeat) togglePip?.();
         return;
       }
       if (match("playerPlayPause")) {
@@ -1056,8 +1061,8 @@ export function useKeyboardShortcuts(params: {
       if (digit != null) {
         e.preventDefault();
         flashJumpMarks();
-        if (digit === 0) jumpTo(0, "start");
-        else if (snap.durationSec > 0) jumpTo((snap.durationSec * digit) / 10, "jump");
+        if (snap.durationSec > 0) jumpTo(jumpTargets(snap.durationSec)[digit] ?? 0, "jump");
+        else if (digit === 0) jumpTo(0, "start");
         return;
       }
     };
@@ -1078,6 +1083,7 @@ export function useKeyboardShortcuts(params: {
     };
     const onKeyUp = (e: KeyboardEvent) => {
       const h = holdRef.current;
+      if (sourceError) return;
       if (isPlayerInteractionLocked()) {
         if (e.cancelable) e.preventDefault();
         if (h.key != null && e.key === h.key) releaseHold();
@@ -1105,6 +1111,7 @@ export function useKeyboardShortcuts(params: {
         return true;
       });
     };
+    if (sourceError) onBlur();
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onBlur);
@@ -1172,6 +1179,7 @@ export function useKeyboardShortcuts(params: {
     onLoopClear,
     settings.playerEscExitsFullscreen,
     settings.playerConfirmLeave,
+    sourceError,
     settings.playerVolumeSfx,
     settings.playerHdrToSdr,
     settings.playerRtxHdr,
